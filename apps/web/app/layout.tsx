@@ -1,15 +1,22 @@
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
-const serif = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-news", display: "swap" });
-const sans = Inter({ subsets: ["latin", "greek"], variable: "--font-inter", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin", "greek"], variable: "--font-jb", display: "swap" });
+// Geist has no Greek letters, so π and θ come from Inter. The automatic fallback is off because it would supply them from Arial first.
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap", adjustFontFallback: false });
+const greek = Inter({ subsets: ["greek"], variable: "--font-inter", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-gm", display: "swap", adjustFontFallback: false });
 
-export const metadata = { title: "GraphSmart", description: "Interactive math graphs and physics simulations" };
+export const metadata: Metadata = {
+  title: "GraphSmart",
+  description: "Interactive math graphs and physics simulations",
+  appleWebApp: { capable: true, title: "GraphSmart", statusBarStyle: "default" },
+};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${greek.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

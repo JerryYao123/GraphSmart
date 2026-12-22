@@ -47,7 +47,7 @@ function Crosshair({ view }: { view: View }) {
         <>
           <span className="absolute inset-y-0 w-px bg-ink/15" style={{ left: at.x }} />
           <span className="absolute inset-x-0 h-px bg-ink/15" style={{ top: at.y }} />
-          <span className="absolute bottom-2 left-2 border border-rule bg-white/90 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
+          <span className="absolute bottom-2 left-2 rounded-md border border-rule bg-white/90 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
             x {fmt(view.xMin + (at.x / at.w) * (view.xMax - view.xMin))} &nbsp; y {fmt(view.yMax - (at.y / at.h) * (view.yMax - view.yMin))}
           </span>
         </>
@@ -104,8 +104,8 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
     ctx.scale(ratio, ratio);
     ctx.lineJoin = ctx.lineCap = "round";
     const root = getComputedStyle(document.documentElement);
-    const mono = `${root.getPropertyValue("--font-jb") || "ui-monospace"}, monospace`;
-    const sans = `${root.getPropertyValue("--font-inter") || "system-ui"}, sans-serif`;
+    const mono = `${root.getPropertyValue("--font-gm") || "ui-monospace"}, monospace`;
+    const sans = `${root.getPropertyValue("--font-geist") || "system-ui"}, sans-serif`;
     const { xMin, xMax, yMin, yMax } = shown;
     const px = (x: number) => ((x - xMin) / (xMax - xMin)) * width;
     const py = (y: number) => height - ((y - yMin) / (yMax - yMin)) * height;
@@ -116,18 +116,18 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
 
     if (grid) {
       ctx.font = `10.5px ${mono}`;
-      ctx.fillStyle = "#8a8a84";
+      ctx.fillStyle = "#7a7a7a";
       ctx.lineWidth = 1;
       const xStep = niceStep(xMax - xMin, Math.max(3, width / 90)), yStep = niceStep(yMax - yMin, Math.max(3, height / 60));
       // Half-pixel offsets keep the hairlines crisp
       const snap = (n: number) => Math.round(n) + 0.5;
       for (let i = Math.ceil(xMin / xStep); i <= xMax / xStep; i++) {
-        ctx.strokeStyle = i ? "#14141412" : "#141414";
+        ctx.strokeStyle = i ? "#14141412" : "#a3a3a3";
         stroke(snap(px(i * xStep)), 0, snap(px(i * xStep)), height);
         ctx.fillText(fmt(i * xStep, 6), px(i * xStep) + 4, clamp(py(0) + 13, height - 5));
       }
       for (let i = Math.ceil(yMin / yStep); i <= yMax / yStep; i++) {
-        ctx.strokeStyle = i ? "#14141412" : "#141414";
+        ctx.strokeStyle = i ? "#14141412" : "#a3a3a3";
         stroke(0, snap(py(i * yStep)), width, snap(py(i * yStep)));
         if (i) ctx.fillText(fmt(i * yStep, 6), clamp(px(0) + 5, width - 36), py(i * yStep) - 4);
       }
@@ -206,7 +206,7 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
   const release = (e: React.PointerEvent) => pointers.current.delete(e.pointerId);
 
   return (
-    <div className="crop bg-white">
+    <div className="card">
       <canvas ref={ref} className={`${className} block w-full ${interactive ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
         onPointerDown={(e) => {
           if (!interactive) return;
@@ -216,9 +216,9 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
         onPointerMove={move} onPointerUp={release} onPointerCancel={release} />
       {onViewChange && grid && <Crosshair view={shown} />}
       {onViewChange && (
-        <div className="absolute right-2 top-2 flex">
+        <div className="absolute right-2 top-2 flex gap-1">
           <button aria-label="Zoom in" className="h-8 w-8 p-0! font-mono" onClick={() => zoom(1 / 1.4)}>+</button>
-          <button aria-label="Zoom out" className="-ml-px h-8 w-8 p-0! font-mono" onClick={() => zoom(1.4)}>−</button>
+          <button aria-label="Zoom out" className="h-8 w-8 p-0! font-mono" onClick={() => zoom(1.4)}>−</button>
         </div>
       )}
     </div>

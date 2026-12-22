@@ -49,7 +49,7 @@ function Parts({ parts }: { parts: Inline[] }) {
 function Rich({ text, live }: { text: string; live: boolean }) {
   return parseAnswer(text, live).map((block, i) => {
     switch (block.kind) {
-      case "heading": return <p key={i} className="mb-2 mt-5 font-serif text-xl first:mt-0"><Parts parts={block.parts} /></p>;
+      case "heading": return <p key={i} className="mb-2 mt-5 text-lg font-semibold first:mt-0"><Parts parts={block.parts} /></p>;
       case "math": return <div key={i} className="my-3 overflow-x-auto overflow-y-hidden py-1" dangerouslySetInnerHTML={{ __html: tex(block.tex, true) }} />;
       case "code": return <pre key={i} className="my-3 overflow-x-auto bg-wash p-3 font-mono text-[13px]">{block.text}</pre>;
       case "list": return (
@@ -180,20 +180,20 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
     <div ref={overlay} className="fixed inset-0 z-50" inert={!shown}>
       <div onClick={onClose} className={`absolute inset-0 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-300 ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`} />
       <section ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Companion"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-xl flex-col border-l border-ink bg-white outline-none transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${shown ? "shadow-2xl" : "translate-x-full"}`}>
-        <header className="bg-ink px-6 pb-4 pt-5 text-white">
+        className={`absolute inset-y-0 right-0 flex w-full max-w-xl flex-col overflow-hidden bg-white outline-none sm:inset-y-3 sm:right-3 sm:rounded-2xl transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${shown ? "shadow-2xl" : "translate-x-[calc(100%+1rem)]"}`}>
+        <header className="glow px-6 pb-4 pt-5 text-white">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">Unlocked</p>
-              <h2 className="mt-1 font-serif text-3xl tracking-tight">The Companion</h2>
+              <p className="text-[13px] text-white/85">Unlocked</p>
+              <h2 className="mt-0.5 text-2xl font-semibold tracking-tight">The Companion</h2>
             </div>
-            <button aria-label="Close" onClick={onClose} className="h-8 w-8 border-white/40 bg-transparent p-0 text-base text-white hover:border-white hover:bg-white hover:text-ink">×</button>
+            <button aria-label="Close" onClick={onClose} className="h-8 w-8 border-transparent bg-white/20 p-0 text-base text-white shadow-none hover:bg-white/35">×</button>
           </div>
           <svg viewBox="0 0 400 20" preserveAspectRatio="none" className="mt-3 h-5 w-full overflow-hidden" aria-hidden>
-            <path className={busy || phase === "loading" ? "wave wave-fast" : "wave"} fill="none" stroke="white" strokeOpacity="0.55" strokeWidth="1.2" vectorEffect="non-scaling-stroke"
+            <path className={busy || phase === "loading" ? "wave wave-fast" : "wave"} fill="none" stroke="white" strokeOpacity="0.8" strokeWidth="1.2" vectorEffect="non-scaling-stroke"
               d={`M0 10 Q12.5 1 25 10 ${Array.from({ length: 23 }, (_, i) => `T${i * 25 + 50} 10`).join(" ")}`} />
           </svg>
-          <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">
+          <p className="mt-2 text-[13px] text-white/85">
             {phase === "ready" ? (busy ? "Thinking" : "Ready") : phase === "loading" ? "Starting up" : "Asleep"} · runs on this device
           </p>
         </header>
@@ -203,7 +203,7 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
 
           {phase === "unsupported" && (
             <>
-              <h3 className="font-serif text-3xl tracking-tight">This browser can’t run the Companion.</h3>
+              <h3 className="text-2xl font-semibold tracking-tight">This browser can’t run the Companion.</h3>
               <p className="mt-3 text-sm leading-relaxed text-mute">
                 It runs an AI model on your device’s graphics chip, which this browser doesn’t offer. Try a recent version of Chrome, Edge or Safari on a newer computer.
               </p>
@@ -212,13 +212,13 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
 
           {phase === "offer" && (
             <>
-              <h3 className="font-serif text-4xl leading-none tracking-tight">Ask me <em>anything.</em></h3>
-              <p className="mt-4 font-serif text-lg leading-snug text-mute">A small AI that runs entirely on this device. Nothing you type is sent anywhere.</p>
-              <div className="crop mt-6 p-5">
+              <h3 className="text-3xl font-semibold tracking-tight text-brand">Ask me anything</h3>
+              <p className="mt-2 leading-relaxed text-mute">A small AI that runs entirely on this device. Nothing you type is sent anywhere.</p>
+              <div className="card mt-6 p-5">
                 <p className="label">One-time download</p>
-                <p className="mt-1 font-serif text-2xl">{size}</p>
+                <p className="mt-1 text-2xl font-semibold">{size}</p>
                 <p className="mt-1 text-sm leading-relaxed text-mute">The model is fetched from Hugging Face and kept in this browser. Use Wi-Fi. After that it opens in a few seconds.</p>
-                <button className="primary mt-4 px-5 py-2.5 text-sm" onClick={load}>Download and start →</button>
+                <button className="primary mt-4 px-5 py-2.5 text-sm" onClick={load}>Download and start</button>
               </div>
             </>
           )}
@@ -226,15 +226,15 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
           {phase === "loading" && (
             <>
               <p className="label">{cached ? "Loading from this device" : "Downloading the model"}</p>
-              <p className="mt-1 font-serif text-7xl leading-none tabular-nums lining-nums">{percent}<span className="text-3xl text-mute">%</span></p>
-              <div className="mt-5 h-px bg-rule"><div className="h-[3px] -translate-y-px bg-ink transition-[width] duration-300" style={{ width: `${percent}%` }} /></div>
+              <p className="mt-1 text-7xl font-semibold leading-none tracking-tight tabular-nums">{percent}<span className="text-3xl text-mute">%</span></p>
+              <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-wash"><div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${percent}%` }} /></div>
               <p className="mt-4 text-sm text-mute">{cached ? "A few seconds." : "This happens once. Keep this page open."}</p>
             </>
           )}
 
           {phase === "failed" && (
             <>
-              <h3 className="font-serif text-3xl tracking-tight">It didn’t start.</h3>
+              <h3 className="text-2xl font-semibold tracking-tight">It didn’t start.</h3>
               <p className="mt-3 text-sm leading-relaxed text-red-700">{problem}</p>
               <button className="mt-4" onClick={load}>Try again</button>
             </>
@@ -242,12 +242,12 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
 
           {phase === "ready" && !messages.length && (
             <>
-              <h3 className="font-serif text-4xl leading-none tracking-tight">Ask me <em>anything.</em></h3>
+              <h3 className="text-3xl font-semibold tracking-tight text-brand">Ask me anything</h3>
               <p className="label mt-8">Or start with one of these</p>
               <div className="mt-2">
                 {starters.map((text) => (
                   <button key={text} onClick={() => ask(text)}
-                    className="group flex w-full items-baseline justify-between gap-4 border-0 border-b border-rule px-0 py-3 text-left font-serif text-lg font-normal hover:bg-transparent hover:text-ink">
+                    className="group flex w-full items-baseline justify-between gap-4 rounded-none border-0 border-b border-rule px-0 py-3 text-left text-base font-normal shadow-none hover:bg-transparent hover:text-brand">
                     <span className="group-hover:underline">{text}</span><span className="transition-transform group-hover:translate-x-1">→</span>
                   </button>
                 ))}
@@ -259,15 +259,15 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
             <div key={i} className="rise border-b border-rule py-5 first:pt-0 last:border-0">
               <p className="label">{message.role === "user" ? "You" : "Companion"}</p>
               {message.role === "user"
-                ? <p className="mt-1 whitespace-pre-wrap font-serif text-xl leading-snug">{message.content}</p>
+                ? <p className="mt-1 whitespace-pre-wrap text-lg font-medium leading-snug">{message.content}</p>
                 : (
                   <div className="mt-1 text-[15px] leading-relaxed">
                     {!!message.checked?.length && (
-                      <div className="crop mb-4 mt-2 px-4 py-3">
-                        <p className="label">Exact value · worked out by the site, not the AI</p>
+                      <div className="mb-4 mt-2 rounded-xl bg-tint px-4 py-3">
+                        <p className="label">Exact value, worked out by the site, not the AI</p>
                         {message.checked.map((q) => (
                           <Fragment key={written(q)}>
-                            <p className="mt-2 font-serif text-2xl leading-tight">{written(q)}</p>
+                            <p className="mt-1 text-2xl font-semibold leading-tight">{written(q)}</p>
                             <p className="mt-0.5 text-sm text-mute">{trigReason(q)}</p>
                           </Fragment>
                         ))}
@@ -281,17 +281,17 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
           ))}
         </div>
 
-        <form className="border-t border-ink px-6 py-4" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
+        <form className="border-t border-rule px-6 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" onSubmit={(e) => { e.preventDefault(); ask(draft); }}>
           <div className="flex items-end gap-3">
             <textarea ref={box} rows={2} maxLength={2000} value={draft} disabled={phase !== "ready"} aria-label="Your question"
               placeholder={phase === "ready" ? "Ask a question…" : ""} onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(draft); } }}
-              className="field resize-none text-[15px] disabled:bg-wash" />
+              className="field resize-none" />
             {busy
               ? <button type="button" className="h-11 shrink-0 px-5" onClick={() => engine.current?.interruptGenerate()}>Stop</button>
               : <button className="primary h-11 shrink-0 px-5 disabled:pointer-events-none disabled:opacity-40" disabled={phase !== "ready" || !draft.trim()}>Ask</button>}
           </div>
-          <p className="label mt-3 normal-case tracking-normal">A small model. It can be wrong, especially with arithmetic, so check anything important.</p>
+          <p className="label mt-3">A small model. It can be wrong, especially with arithmetic, so check anything important.</p>
         </form>
       </section>
     </div>,

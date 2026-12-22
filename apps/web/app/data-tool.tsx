@@ -30,34 +30,33 @@ export default function DataTool() {
   return (
     <article className="rise py-8">
       <header>
-        <p className="label">Data</p>
-        <h1 className="mt-2 font-serif text-4xl leading-[1.05] tracking-tight md:text-5xl">Find the trend</h1>
-        <p className="mt-3 max-w-2xl font-serif text-lg leading-snug text-mute md:text-xl">Paste two lists of numbers to get summary statistics and a line of best fit.</p>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Find the trend</h1>
+        <p className="mt-2 max-w-2xl leading-relaxed text-mute">Paste two lists of numbers to get summary statistics and a line of best fit.</p>
       </header>
 
-      <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <figure>
           {result.view
             ? <Stage view={result.view} shapes={result.shapes} />
-            : <p className="crop grid h-72 place-items-center px-6 text-center font-serif text-xl text-red-700">{result.error}</p>}
+            : <p className="card grid h-72 place-items-center px-6 text-center text-red-700">{result.error}</p>}
           <figcaption className="label mt-2">Scatter plot with least-squares line</figcaption>
         </figure>
 
-        <aside className="space-y-8">
-          <section>
+        <aside className="space-y-4">
+          <section className="card p-5">
             <h2 className="kicker">Your data</h2>
-            <label className="label mt-3 block">x values<textarea rows={3} value={xText} onChange={(e) => setX(e.target.value)} className="field mt-1 text-sm! normal-case tracking-normal text-ink" /></label>
-            <label className="label mt-3 block">y values<textarea rows={3} value={yText} onChange={(e) => setY(e.target.value)} className="field mt-1 text-sm! normal-case tracking-normal text-ink" /></label>
+            <label className="label mt-3 block">x values<textarea rows={3} value={xText} onChange={(e) => setX(e.target.value)} className="field mt-1 text-ink" /></label>
+            <label className="label mt-3 block">y values<textarea rows={3} value={yText} onChange={(e) => setY(e.target.value)} className="field mt-1 text-ink" /></label>
           </section>
 
           {result.fit && (
             <>
-              <section>
+              <section className="card p-5">
                 <h2 className="kicker">Best fit</h2>
-                <p className="mt-3 font-serif text-2xl leading-tight tabular-nums lining-nums">y = {fmt(result.fit.slope, 5)}x + {fmt(result.fit.intercept, 5)}</p>
+                <p className="mt-2 text-2xl font-semibold tabular-nums">y = {fmt(result.fit.slope, 5)}x + {fmt(result.fit.intercept, 5)}</p>
                 <p className="mt-1 font-mono text-xs text-mute">R² = {fmt(result.fit.r2, 6)}</p>
               </section>
-              <section>
+              <section className="card p-5">
                 <h2 className="kicker">Summary</h2>
                 <table className="mt-2 w-full text-left text-sm">
                   <thead><tr className="label"><th className="py-2 font-normal">Statistic</th><th className="font-normal">x</th><th className="font-normal">y</th></tr></thead>

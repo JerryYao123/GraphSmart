@@ -33,10 +33,10 @@ function Choice<T extends string | boolean>({ label, value, options, disabled, o
   return (
     <div>
       <p className="text-[13px]">{label}</p>
-      <div className="mt-1.5 flex">
+      <div className="segments mt-1.5">
         {options.map(([option, text]) => (
           <button key={text} type="button" disabled={disabled} aria-pressed={option === value} onClick={() => onChange(option)}
-            className={`relative -ml-px flex-1 first:ml-0 disabled:pointer-events-none disabled:opacity-40 ${option === value ? "z-10 border-ink bg-ink text-white" : ""}`}>
+            className="flex-1 disabled:pointer-events-none disabled:opacity-40">
             {text}
           </button>
         ))}
@@ -124,32 +124,32 @@ export default function TrigTool() {
     seg([-1.13, 0], [1.13, 0], C.dim, false, 1), seg([0, -1.13], [0, 1.13], C.dim, false, 1), circle(0, 0, 1, C.ink),
     ...unitCircleAngles.flatMap((degrees): Shape[] => {
       const [x, y] = point(degrees, 1.28);
-      return [{ k: "dot", at: point(degrees), c: C.ink, r: 2.5 }, { k: "text", at: [x, y - 0.035], text: angleLabel(degrees, labelUnit), c: "#8a8a84" }];
+      return [{ k: "dot", at: point(degrees), c: C.ink, r: 2.5 }, { k: "text", at: [x, y - 0.035], text: angleLabel(degrees, labelUnit), c: "#737373" }];
     }),
   ];
   if (last && !done) {
     const colour = last.ok ? C.green : C.red, p = point(last.q.degrees);
     shapes.push({ k: "line", pts: [[0, 0], p, [p[0], 0], [0, 0]], c: colour, fill: `${colour}22`, w: 2 }, { k: "dot", at: p, c: colour, r: 6 });
   }
-  if (hint && !done) shapes.push(seg([0, 0], point(question.degrees), C.ink, true), { k: "dot", at: point(question.degrees), c: C.ink, r: 5 });
+  if (hint && !done) shapes.push(seg([0, 0], point(question.degrees), C.violet, true), { k: "dot", at: point(question.degrees), c: C.violet, r: 5 });
 
   return (
     <article className="rise py-8">
       <header>
-        <p className="label"><span className="mr-3 bg-ink px-1.5 py-0.5 text-white">Important for Precalculus class</span>Speed Trig</p>
-        <h1 className="mt-3 font-serif text-4xl leading-[1.05] tracking-tight md:text-5xl">The unit circle, at speed</h1>
-        <p className="mt-3 max-w-2xl font-serif text-lg leading-snug text-mute md:text-xl">
+        <span className="chip bg-tint text-brand">Important for Precalculus class</span>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">The unit circle, at speed</h1>
+        <p className="mt-2 max-w-2xl leading-relaxed text-mute">
           Exact values at every 30° and 45° angle. Answer with √3/3, −1/2 or undefined. Typing “sqrt” makes a √.
         </p>
       </header>
 
-      <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div>
           {done ? (
-            <div className="crop rise px-5 py-10 text-center sm:px-10">
+            <div className="card rise px-5 py-10 text-center sm:px-10">
               <p className="label">Time</p>
-              <p className="mt-2 font-serif text-8xl leading-none tabular-nums lining-nums">{done.results.filter((r) => r.ok).length}</p>
-              <p className="mt-3 font-serif text-xl text-mute">
+              <p className="mt-2 text-8xl font-semibold leading-none tracking-tight tabular-nums text-brand">{done.results.filter((r) => r.ok).length}</p>
+              <p className="mt-3 text-lg text-mute">
                 correct in 60 seconds
                 {done.results.length > 0 && ` · ${Math.round((100 * done.results.filter((r) => r.ok).length) / done.results.length)}% accuracy`}
                 {done.record ? " · a new best" : best[key] ? ` · best ${best[key]}` : ""}
@@ -159,7 +159,7 @@ export default function TrigTool() {
                   <h2 className="kicker">Review these</h2>
                   <ul>
                     {done.results.filter((r) => !r.ok).map((r, i) => (
-                      <li key={i} className="flex items-baseline justify-between gap-4 border-b border-rule py-2 font-serif text-lg">
+                      <li key={i} className="flex items-baseline justify-between gap-4 border-b border-rule py-2 font-medium">
                         <span>{ask(r.q)} = {r.q.answer.text}</span>
                         <span className="text-sm text-red-700">you wrote {pretty(r.given)}</span>
                       </li>
@@ -173,17 +173,17 @@ export default function TrigTool() {
               </div>
             </div>
           ) : (
-            <form className="crop" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-              {end && <div className="h-[3px] bg-ink transition-[width] duration-100 ease-linear" style={{ width: `${(left / sprintMs) * 100}%` }} />}
+            <form className="card" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+              {end && <div className="h-1 bg-brand transition-[width] duration-100 ease-linear" style={{ width: `${(left / sprintMs) * 100}%` }} />}
               <div className="label flex items-center justify-between border-b border-rule px-5 py-3">
                 <span>{end ? "Sprint" : "Practice"} · Question {log.length + 1}</span>
                 <span className="tabular-nums text-ink">{end ? clock(left) : `Streak ${streak}`}</span>
               </div>
 
               <div className="px-5 py-10 text-center sm:px-10 sm:py-14">
-                <p key={`${log.length}-${ask(question)}`} className="rise font-serif text-6xl tracking-tight sm:text-7xl">{ask(question)}</p>
-                <div className="mx-auto mt-8 flex max-w-md items-end gap-3">
-                  <span className="pb-1 font-serif text-4xl text-mute">=</span>
+                <p key={`${log.length}-${ask(question)}`} className="rise text-5xl font-semibold tracking-tight sm:text-7xl">{ask(question)}</p>
+                <div className="mx-auto mt-8 flex max-w-md items-center gap-3">
+                  <span className="text-3xl text-mute">=</span>
                   <input ref={input} value={answer} aria-label={`Exact value of ${ask(question)}`} enterKeyHint="go"
                     autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
                     onChange={(e) => {
@@ -193,15 +193,15 @@ export default function TrigTool() {
                       setEnd(null);
                       setCompanion("open");
                     }}
-                    className="w-full min-w-0 border-b-2 border-ink bg-transparent pb-1 text-center font-serif text-4xl outline-none focus-visible:outline-none" />
-                  <button className="primary h-11 px-5">Enter</button>
+                    className="field h-14 min-w-0 rounded-xl text-center text-2xl font-medium sm:text-2xl" />
+                  <button className="primary h-14 rounded-xl px-5">Enter</button>
                 </div>
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {["√", "−", "/"].map((symbol) => (
-                    <button key={symbol} type="button" aria-label={`Insert ${symbol}`} className="h-9 w-9 p-0 font-serif text-lg"
+                    <button key={symbol} type="button" aria-label={`Insert ${symbol}`} className="h-10 w-10 p-0 text-lg"
                       onClick={() => { setAnswer(answer + symbol); input.current?.focus(); }}>{symbol}</button>
                   ))}
-                  <button type="button" className="h-9" onClick={() => { submit("undefined"); input.current?.focus(); }}>undefined</button>
+                  <button type="button" className="h-10" onClick={() => { submit("undefined"); input.current?.focus(); }}>undefined</button>
                 </div>
                 {note && <p className="mt-4 text-sm text-amber-700">{note}</p>}
               </div>
@@ -210,7 +210,7 @@ export default function TrigTool() {
                 {last ? (
                   <p>
                     <span className={`font-semibold ${last.ok ? "text-green-700" : "text-red-700"}`}>{last.ok ? "Correct." : "Not quite."}</span>{" "}
-                    <span className="font-serif text-base">{ask(last.q)} = {last.q.answer.text}</span>
+                    <span className="font-medium">{ask(last.q)} = {last.q.answer.text}</span>
                     {!last.ok && <span className="text-mute"> You wrote {pretty(last.given)}. {trigReason(last.q)}</span>}
                   </p>
                 ) : <p className="text-mute">Press Enter to submit. Each answer is checked here and drawn on the circle.</p>}
@@ -221,11 +221,11 @@ export default function TrigTool() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             {end
               ? <button onClick={() => { setEnd(null); setLog([]); }}>Stop the sprint</button>
-              : !done && <button className="primary px-5 py-2.5 text-sm" onClick={start}>Start a 60-second sprint →</button>}
+              : !done && <button className="primary px-5 py-2.5 text-sm" onClick={start}>Start a 60-second sprint</button>}
             <span className="label">{best[key] ? `Best sprint with these settings: ${best[key]}` : "No sprint recorded with these settings"}</span>
           </div>
 
-          <section className="mt-10">
+          <section className="card mt-4 p-5">
             <h2 className="kicker">Settings</h2>
             <div className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               <Choice label="Functions" value={settings.six} disabled={Boolean(end)} onChange={(six) => reset({ ...settings, six })}
@@ -240,7 +240,7 @@ export default function TrigTool() {
           </section>
         </div>
 
-        <aside className="space-y-8">
+        <aside className="space-y-4">
           <figure>
             <Stage view={view} shapes={shapes} equal grid={false} className="h-80 sm:h-96" />
             <figcaption className="label mt-2">
@@ -249,13 +249,13 @@ export default function TrigTool() {
                 : "Each answered angle is drawn here"}
             </figcaption>
           </figure>
-          <section>
+          <section className="card p-5">
             <h2 className="kicker">This session</h2>
-            <dl className="grid grid-cols-3 gap-x-6">
+            <dl className="mt-3 grid grid-cols-3 gap-2">
               {[["Correct", `${correct} / ${log.length}`], ["Accuracy", log.length ? `${Math.round((100 * correct) / log.length)}%` : "—"], ["Streak", String(streak)]].map(([name, value]) => (
-                <div key={name} className="border-b border-rule py-3">
+                <div key={name} className="rounded-lg bg-wash px-3 py-2.5">
                   <dt className="label">{name}</dt>
-                  <dd className="mt-0.5 font-serif text-2xl leading-tight tabular-nums lining-nums">{value}</dd>
+                  <dd className="text-xl font-semibold tabular-nums">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -263,7 +263,7 @@ export default function TrigTool() {
         </aside>
       </div>
 
-      <section className="mt-12">
+      <section className="card mt-4 p-5">
         <h2 className="kicker">The five to memorise</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mute">
           Every answer comes from the first quadrant. Find the reference angle, then fix the sign: in quadrant I everything is positive,
@@ -273,7 +273,7 @@ export default function TrigTool() {
           <thead><tr className="label">{["Angle", "sin", "cos", "tan"].map((h) => <th key={h} className="py-2 font-normal">{h}</th>)}</tr></thead>
           <tbody>
             {[0, 30, 45, 60, 90].map((degrees) => (
-              <tr key={degrees} className="border-t border-rule font-serif text-xl">
+              <tr key={degrees} className="border-t border-rule font-medium">
                 <td className="py-2">{angleLabel(degrees, "rad")} <span className="ml-2 font-mono text-xs text-mute">{degrees}°</span></td>
                 {(["sin", "cos", "tan"] as const).map((fn) => <td key={fn}>{exactTrig(fn, degrees).text}</td>)}
               </tr>

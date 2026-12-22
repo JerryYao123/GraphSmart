@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { mathPresets } from "@graphsmart/math-engine/catalog";
 import { physicsPresets } from "@graphsmart/physics-engine/catalog";
 import { angleLabel, exactTrig } from "@graphsmart/math-engine/trig";
@@ -9,12 +9,24 @@ import Plotter from "./plotter";
 import DataTool from "./data-tool";
 import TrigTool from "./trig-tool";
 import Stage from "./stage";
+import Search, { type Entry } from "./search";
+import Install from "./install";
+import { Chip, Icon, Logo } from "./ui";
 
 const libraries: Record<string, Preset[]> = { math: mathPresets, physics: physicsPresets };
 const sections = [["math", "Math"], ["physics", "Physics"], ["trig", "Speed Trig"], ["plot", "Plotter"], ["data", "Data"]] as const;
-const total = mathPresets.length + physicsPresets.length;
-const featured = ["math/unit-circle", "physics/drag-projectile", "math/riemann", "physics/incline", "math/fourier", "physics/orbit"]
-  .map((path) => ({ path, preset: libraries[path.split("/")[0]].find((p) => p.id === path.split("/")[1])! }));
+const featured = ["math/unit-circle", "physics/drag-projectile", "math/riemann", "physics/incline", "math/fourier", "physics/orbit"];
+const favoritesKey = "graphsmart.favorites";
+
+const entries: Entry[] = [
+  { path: "math", name: "Math", detail: `${mathPresets.length} graphs, elementary school to beyond calculus`, icon: "math" },
+  { path: "physics", name: "Physics", detail: `${physicsPresets.length} simulations`, icon: "physics" },
+  { path: "trig", name: "Speed Trig", detail: "Unit-circle values against the clock", icon: "trig" },
+  { path: "plot", name: "Plotter", detail: "Draw any equation or inequality", icon: "plot" },
+  { path: "data", name: "Data", detail: "Statistics and a line of best fit", icon: "data" },
+  ...(["math", "physics"] as const).flatMap((key) => libraries[key].map((p): Entry => ({ path: `${key}/${p.id}`, name: p.name, detail: p.formula, group: p.group, icon: key }))),
+];
+const topic = (path: string) => entries.find((e) => e.path === path);
 
 /** The front-page figure: a surface that turns slowly on its own. */
 function Lead() {
@@ -39,11 +51,11 @@ function Lead() {
   }, []);
 
   return (
-    <figure>
-      <Stage view={view} equal grid={false} className="h-72 sm:h-[26rem]" shapes={ripple.build({ a: 1, ...angle }, 0, view).shapes}
+    <figure className="relative">
+      <Stage view={view} equal grid={false} className="h-72 sm:h-96" shapes={ripple.build({ a: 1, ...angle }, 0, view).shapes}
         onRotate={mouse ? (dx, dy) => setAngle((a) => ({ yaw: a.yaw - dx * 0.5, pitch: Math.min(90, Math.max(5, a.pitch + dy * 0.5)) })) : undefined} />
-      <figcaption className="label mt-2 flex justify-between gap-4">
-        <span>Fig. 1 — {ripple.formula}</span>
+      <figcaption className="label pointer-events-none absolute inset-x-4 bottom-3 flex items-center justify-between gap-4">
+        <span className="font-mono text-xs">{ripple.formula}</span>
         {mouse && <span>Drag to turn</span>}
       </figcaption>
     </figure>
@@ -62,23 +74,58 @@ function TrigFeature() {
   const [fn, degrees] = samples[i];
 
   return (
-    <a href="#trig" className="bleed group grid items-center gap-8 bg-ink py-10 text-white lg:grid-cols-[5fr_6fr] lg:py-14">
+    <a href="#trig" className="glow group relative flex min-h-80 flex-col justify-between overflow-hidden rounded-xl p-6 text-white shadow-sm">
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em]"><span className="bg-white px-1.5 py-0.5 text-ink">Important for Precalculus class</span></p>
-        <h2 className="mt-4 font-serif text-5xl tracking-tight sm:text-6xl">Speed Trig</h2>
-        <p className="mt-3 max-w-md font-serif text-xl leading-snug text-white/70">
-          Every unit-circle value, until it is automatic. Type the exact answer, race a 60-second clock, and see each one drawn on the circle.
-        </p>
-        <p className="mt-7 inline-block border border-white px-5 py-2.5 text-sm font-medium transition-colors group-hover:bg-white group-hover:text-ink">Start drilling →</p>
+        <span className="chip bg-white text-brand">Important for Precalculus class</span>
+        <h2 className="mt-3 text-3xl font-semibold tracking-tight">Speed Trig</h2>
+        <p className="mt-1 text-sm text-white/85">Every unit-circle value, against a 60-second clock.</p>
       </div>
-      <div className="border border-white/25 px-6 py-9 text-center sm:py-12">
-        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">Can you beat the reveal?</p>
-        <p key={i} className="mt-4 font-serif text-5xl tracking-tight sm:text-6xl">
-          <span className="rise block">{fn}({angleLabel(degrees, "rad")})</span>
-          <span className="reveal mt-2 block text-white/60">= <span className="text-white">{exactTrig(fn, degrees).text}</span></span>
-        </p>
-      </div>
+      <p key={i} className="py-5 text-4xl font-semibold tracking-tight">
+        <span className="rise block">{fn}({angleLabel(degrees, "rad")})</span>
+        <span className="reveal mt-1 block">= {exactTrig(fn, degrees).text}</span>
+      </p>
+      <span className="self-start rounded-lg bg-white px-4 py-2 text-sm font-medium text-ink transition group-hover:bg-tint">Start drilling</span>
     </a>
+  );
+}
+
+function TopicRow({ entry }: { entry: Entry }) {
+  return (
+    <a href={`#${entry.path}`} className="group flex items-center gap-4 border-t border-rule px-5 py-3 transition-colors hover:bg-wash">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium text-brand">{entry.name}</span>
+        <span className="block truncate font-mono text-xs text-mute">{entry.detail}</span>
+      </span>
+      {entry.group && <Chip group={entry.group} />}
+      <Icon name="next" className="h-4 w-4 text-neutral-400 transition-transform group-hover:translate-x-0.5" />
+    </a>
+  );
+}
+
+/** Every topic on the front page, by subject and level. */
+function Browse() {
+  const [subject, setSubject] = useState<"math" | "physics">("math");
+  const [group, setGroup] = useState("");
+  const groups = [...new Set(libraries[subject].map((p) => p.group))];
+  const rows = group
+    ? entries.filter((e) => e.group === group && e.path.startsWith(`${subject}/`))
+    : featured.filter((path) => path.startsWith(`${subject}/`)).map((path) => topic(path)!);
+
+  return (
+    <section className="card">
+      <div className="flex flex-wrap items-center gap-3 p-4">
+        <div className="segments">
+          {(["math", "physics"] as const).map((key) => (
+            <button key={key} aria-pressed={subject === key} onClick={() => { setSubject(key); setGroup(""); }}>{key === "math" ? "Math" : "Physics"}</button>
+          ))}
+        </div>
+        <div className="segments min-w-0">
+          {["", ...groups].map((g) => <button key={g} aria-pressed={group === g} onClick={() => setGroup(g)}>{g || "Start here"}</button>)}
+        </div>
+        <a href={`#${subject}`} className="ml-auto text-sm font-medium text-brand hover:underline">All {libraries[subject].length} topics</a>
+      </div>
+      <div key={subject + group} className="rise">{rows.map((e) => <TopicRow key={e.path} entry={e} />)}</div>
+    </section>
   );
 }
 
@@ -87,21 +134,48 @@ export default function Home() {
   const [route, setRoute] = useState("");
   const [query, setQuery] = useState("");
   const [menu, setMenu] = useState(false);
-  const [date, setDate] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [mac, setMac] = useState(true);
+  const closeSearch = useCallback(() => setSearching(false), []);
 
   useEffect(() => {
     const read = () => { setRoute(location.hash.slice(1)); setMenu(false); };
     const changed = () => { read(); scrollTo(0, 0); };
+    const shortcut = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "k" || (e.target as HTMLElement).closest?.("[role=dialog]")) return;
+      e.preventDefault();
+      setSearching(true);
+    };
     read();
-    setDate(new Date().toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" }));
+    setMac(/Mac|iPhone|iPad/.test(navigator.userAgent));
+    try {
+      const saved = JSON.parse(localStorage.getItem(favoritesKey) || "[]");
+      if (Array.isArray(saved)) setFavorites(saved.filter(topic));
+    } catch { /* favorites just start empty */ }
     addEventListener("hashchange", changed);
-    return () => removeEventListener("hashchange", changed);
+    addEventListener("keydown", shortcut);
+    // Keeps a copy of the site on the device, so it opens without a connection
+    if (process.env.NODE_ENV === "production") navigator.serviceWorker?.register("sw.js").catch(() => {});
+    return () => {
+      removeEventListener("hashchange", changed);
+      removeEventListener("keydown", shortcut);
+    };
   }, []);
+
+  function star(path: string) {
+    const next = favorites.includes(path) ? favorites.filter((f) => f !== path) : [...favorites, path];
+    setFavorites(next);
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify(next));
+    } catch { /* still starred for this visit */ }
+  }
 
   const [section = "", id] = route.split("/");
   const library = libraries[section];
   const preset = library?.find((p) => p.id === id) ?? library?.[0];
   const index = library && preset ? library.indexOf(preset) : -1;
+  const path = preset ? `${section}/${preset.id}` : "";
   const matches = library?.filter((p) => `${p.name} ${p.group} ${p.formula}`.toLowerCase().includes(query.toLowerCase()));
   const title = preset?.name ?? sections.find(([key]) => key === section)?.[1];
 
@@ -113,7 +187,7 @@ export default function Home() {
   useEffect(() => {
     if (!library) return;
     const key = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, dialog")) return;
       const next = library[index + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0)];
       if (next && next !== preset) location.hash = `${section}/${next.id}`;
     };
@@ -122,130 +196,115 @@ export default function Home() {
   });
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-7xl flex-col border-rule px-4 sm:border-x sm:px-8">
-      <header>
-        <div className="bleed label hidden justify-between border-b border-rule py-2 sm:flex">
-          <span>{date || "\u00a0"}</span>
-          <span>{total} interactive figures</span>
-        </div>
-        <div className="bleed flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b-[3px] border-double border-ink py-4">
-          <a href="#" className="font-serif text-3xl font-semibold tracking-tight">Graph<em className="font-normal">Smart</em></a>
-          <nav className="flex flex-wrap gap-x-5 gap-y-1 text-sm sm:gap-x-7">
-            {sections.map(([key, label]) => (
-              <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
-                className={`border-b pb-0.5 transition-colors ${section === key ? "border-ink font-semibold" : "border-transparent text-mute hover:text-ink"}`}>
-                {label}
-              </a>
-            ))}
-          </nav>
-        </div>
+    <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-5 md:pb-0">
+      <header className="sticky top-3 z-30 mt-3 flex h-14 items-center gap-6 rounded-2xl border border-rule bg-white/85 pl-4 pr-3 shadow-sm backdrop-blur-lg">
+        <a href="#" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><Logo />GraphSmart</a>
+        <nav className="hidden gap-1 md:flex">
+          {sections.map(([key, label]) => (
+            <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${section === key ? "bg-tint text-brand" : "text-mute hover:bg-wash hover:text-ink"}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <button aria-label="Search" className="ml-auto grid h-9 w-9 place-items-center p-0" onClick={() => setSearching(true)}><Icon name="search" /></button>
       </header>
 
       <main className="flex-1">
         {library && preset ? (
-          <div className="grid gap-x-10 gap-y-6 py-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
+          <div className="grid gap-x-8 gap-y-5 py-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
             <aside>
-              <button className="w-full lg:hidden" onClick={() => setMenu(!menu)}>{menu ? "Hide topics" : `Browse all ${library.length} topics`}</button>
-              <div className={`mt-3 lg:sticky lg:top-6 lg:mt-0 lg:block lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-2 ${menu ? "" : "hidden"}`}>
-                <input className="field text-sm!" type="search" aria-label="Search topics" placeholder={`Search ${library.length} topics`} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <button className="w-full py-2.5 lg:hidden" onClick={() => setMenu(!menu)}>{menu ? "Hide topics" : `Browse all ${library.length} topics`}</button>
+              <div className={`mt-3 lg:sticky lg:top-20 lg:mt-0 lg:block lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:p-1 ${menu ? "" : "hidden"}`}>
+                <input className="field" type="search" aria-label="Filter topics" placeholder={`Filter ${library.length} topics`} value={query} onChange={(e) => setQuery(e.target.value)} />
                 {[...new Set(matches!.map((p) => p.group))].map((group) => (
-                  <div key={group} className="mt-6">
-                    <h3 className="kicker mb-1">{group}</h3>
+                  <div key={group} className="mt-5">
+                    <h3 className="mb-1.5 px-1"><Chip group={group} /></h3>
                     {matches!.filter((p) => p.group === group).map((p) => (
                       <a key={p.id} href={`#${section}/${p.id}`} aria-current={p === preset ? "true" : undefined}
-                        className={`-ml-3 flex gap-3 border-l-2 py-1.5 pl-2.5 text-sm leading-snug transition-colors ${p === preset ? "border-ink font-semibold" : "border-transparent text-neutral-600 hover:text-ink"}`}>
-                        <span className="pt-px font-mono text-[11px] font-normal tabular-nums text-neutral-400">{String(library.indexOf(p) + 1).padStart(2, "0")}</span>
+                        className={`block rounded-lg px-2.5 py-1.5 text-sm leading-snug transition-colors ${p === preset ? "bg-tint font-medium text-brand" : "text-mute hover:bg-wash hover:text-ink"}`}>
                         {p.name}
                       </a>
                     ))}
                   </div>
                 ))}
                 {!matches!.length && <p className="mt-4 text-sm text-mute">No topics match.</p>}
-                <p className="label mt-8 hidden lg:block">← → to flip through</p>
               </div>
             </aside>
 
-            <div>
-              <Explorer key={`${section}/${preset.id}`} preset={preset} index={index} total={library.length} />
-              <nav className="mt-12 grid grid-cols-2 gap-6 border-t border-ink pt-4">
-                {[library[index - 1], library[index + 1]].map((p, side) => (
-                  <div key={side} className={side ? "text-right" : ""}>
-                    {p && (
-                      <a href={`#${section}/${p.id}`} className="group inline-block">
-                        <span className="label">{side ? "Next →" : "← Previous"}</span>
-                        <span className="block font-serif text-xl leading-tight group-hover:underline">{p.name}</span>
-                      </a>
-                    )}
-                  </div>
-                ))}
+            <div className="min-w-0">
+              <Explorer key={path} preset={preset} index={index} total={library.length} starred={favorites.includes(path)} onStar={() => star(path)} />
+              <nav className="mt-6 grid grid-cols-2 gap-3">
+                {[library[index - 1], library[index + 1]].map((p, side) => p ? (
+                  <a key={side} href={`#${section}/${p.id}`} className={`card p-4 transition-colors hover:bg-wash ${side ? "text-right" : ""}`}>
+                    <span className="label block">{side ? "Next" : "Previous"}</span>
+                    <span className="font-medium text-brand">{p.name}</span>
+                  </a>
+                ) : <span key={side} />)}
               </nav>
             </div>
           </div>
         ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter /> : section === "data" ? <DataTool /> : (
-          <div className="rise">
-            <section className="bleed grid items-center gap-10 border-b border-rule py-10 lg:grid-cols-[5fr_6fr] lg:py-16">
-              <div>
-                <p className="label">Interactive figures for math &amp; physics</p>
-                <h1 className="mt-4 font-serif text-5xl leading-[0.98] tracking-tight sm:text-6xl xl:text-7xl">
-                  See math and physics <em>move.</em>
-                </h1>
-                <p className="mt-5 max-w-md font-serif text-xl leading-snug text-mute">
-                  From number lines to Fourier series, from d = v·t to relativity. Pick a topic, move a slider, and watch what changes.
-                </p>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <a href="#math" className="border border-ink bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white hover:text-ink">Explore math →</a>
-                  <a href="#physics" className="border border-ink/25 px-5 py-2.5 text-sm font-medium transition-colors hover:border-ink">Explore physics →</a>
+          <div className="rise space-y-4 pb-10">
+            <section className="px-1 py-10 text-center sm:py-14">
+              <h1 className="text-balance text-4xl font-semibold tracking-tight text-brand sm:text-5xl">What are we graphing today?</h1>
+              <p className="mt-3 text-mute">{mathPresets.length + physicsPresets.length} math and physics figures you can move.</p>
+              <div className="mx-auto mt-7 flex max-w-2xl flex-col gap-2.5 sm:flex-row">
+                <button onClick={() => setSearching(true)} className="flex h-[50px] flex-none items-center gap-3 border-transparent sm:flex-1 bg-wash px-4 text-left text-base font-normal text-mute shadow-none hover:bg-neutral-200/70">
+                  <Icon name="search" />Search topics or formulas
+                  <kbd className="ml-auto hidden rounded-md bg-neutral-200 px-1.5 py-0.5 font-sans text-xs font-medium sm:block">{mac ? "⌘K" : "Ctrl K"}</kbd>
+                </button>
+                <div className="grid grid-cols-2 divide-x divide-rule overflow-hidden rounded-lg border border-rule shadow-xs">
+                  {(["math", "physics"] as const).map((key) => (
+                    <a key={key} href={`#${key}`} className="flex h-12 items-center justify-center gap-2 px-5 font-medium transition-colors hover:bg-wash"><Icon name={key} />{key === "math" ? "Math" : "Physics"}</a>
+                  ))}
                 </div>
               </div>
+            </section>
+
+            <div className="grid gap-4 lg:grid-cols-[7fr_5fr]">
               <Lead />
+              <TrigFeature />
+            </div>
+
+            <Install />
+
+            <section className="card">
+              <h2 className="kicker px-5 pt-4">Favorites</h2>
+              {favorites.length
+                ? <div className="mt-3">{favorites.map((f) => <TopicRow key={f} entry={topic(f)!} />)}</div>
+                : <p className="flex items-center gap-2 px-5 pb-5 pt-2 text-sm text-mute"><Icon name="star" className="h-4 w-4" />Star a topic to pin it here</p>}
             </section>
 
-            <TrigFeature />
+            <Browse />
 
-            <section className="bleed border-b border-rule px-0! sm:px-0!">
-              <div className="grid gap-px bg-rule sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                  ["math", "Math", `${mathPresets.length} graphs, from elementary school to beyond calculus.`],
-                  ["physics", "Physics", `${physicsPresets.length} simulations: motion, friction, drag, waves and more.`],
-                  ["plot", "Plotter", "Type any equation or inequality and see it drawn."],
-                  ["data", "Data", "Summary statistics and a line of best fit."],
-                ].map(([key, name, text], i) => (
-                  <a key={key} href={`#${key}`} className="group bg-white p-6 transition-colors hover:bg-wash sm:p-8">
-                    <p className="label">0{i + 1}</p>
-                    <h2 className="mt-10 font-serif text-3xl tracking-tight">{name}</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-mute">{text}</p>
-                    <p className="mt-6 text-sm font-medium">Open <span className="inline-block transition-transform group-hover:translate-x-1">→</span></p>
-                  </a>
-                ))}
-              </div>
-            </section>
-
-            <section className="py-12">
-              <h2 className="kicker">Start here</h2>
-              <ol className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-                {featured.map(({ path, preset: p }, i) => (
-                  <li key={path} className="border-b border-rule">
-                    <a href={`#${path}`} className="group flex gap-5 py-5">
-                      <span className="w-7 font-serif text-4xl leading-none text-neutral-300 transition-colors lining-nums group-hover:text-ink">{i + 1}</span>
-                      <span>
-                        <span className="label block">{p.group}</span>
-                        <span className="mt-0.5 block font-serif text-xl leading-tight group-hover:underline">{p.name}</span>
-                        <span className="mt-1.5 block font-mono text-xs text-mute">{p.formula}</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {entries.filter((e) => e.path === "plot" || e.path === "data").map((e) => (
+                <a key={e.path} href={`#${e.path}`} className="card flex items-center gap-4 p-5 transition-colors hover:bg-wash">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-tint text-brand"><Icon name={e.icon} /></span>
+                  <span><span className="kicker block">{e.name}</span><span className="label">{e.detail}</span></span>
+                </a>
+              ))}
+            </div>
           </div>
         )}
       </main>
 
-      <footer className="bleed label flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-ink py-5">
-        <span>GraphSmart</span>
+      <footer className="label flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-rule px-1 py-5">
         <span>Every calculation runs in your browser</span>
-        <a href="https://github.com/JerryYao123/GraphSmart" className="hover:text-ink">Source on GitHub ↗</a>
+        <a href="https://github.com/JerryYao123/GraphSmart" className="hover:text-ink">Source on GitHub</a>
       </footer>
+
+      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-rule bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
+        {sections.map(([key, label]) => (
+          <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
+            className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${section === key ? "text-brand" : "text-mute"}`}>
+            <Icon name={key} className="h-6 w-6" />{label}
+          </a>
+        ))}
+      </nav>
+
+      <Search open={searching} onClose={closeSearch} entries={entries} start={5} />
     </div>
   );
 }

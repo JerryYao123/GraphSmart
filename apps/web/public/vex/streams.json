@@ -1,0 +1,1688 @@
+{
+ "updated": "2026-12-22",
+ "events": [
+  {
+   "sku": "RE-V5RC-26-4246",
+   "name": "The Highlander Summit Signature 2026",
+   "start": "2026-09-25",
+   "end": "2026-09-27",
+   "streams": [
+    "https://www.youtube.com/live/tpSu4gJw6q0?si=OPcfUNojEQkuEFig"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4215",
+   "name": "CyberHawks Early Season Challenge '26",
+   "start": "2026-09-26",
+   "end": "2026-09-26",
+   "streams": [
+    "https://youtube.com/live/_ocdVAisggw?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4461",
+   "name": "John Bapst Season V5RC Blended Opener",
+   "start": "2026-09-26",
+   "end": "2026-09-26",
+   "streams": [
+    "https://youtube.com/live/T_GiijIuoVM?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4632",
+   "name": "Tri-Valley VEX V5 Robotics Competition #1",
+   "start": "2026-09-26",
+   "end": "2026-09-26",
+   "streams": [
+    "https://youtube.com/live/dejfCm5zZVg?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4534",
+   "name": "Hub City Robo Rumble VEX V5 Override",
+   "start": "2026-10-02",
+   "end": "2026-10-03",
+   "streams": [
+    "https://www.youtube.com/watch?v=6S-7L5Uvl98"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4806",
+   "name": "Santa Fe Christian Fall VEX Robotics High School League",
+   "start": "2026-10-03",
+   "end": "2027-01-09",
+   "streams": [
+    "https://vimeo.com/event/2405662"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4817",
+   "name": "Stauffer Challenge Tournament October MS Only",
+   "start": "2026-10-03",
+   "end": "2026-10-03",
+   "streams": [
+    "https://www.youtube.com/@stauffervideoproduction5954/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5235",
+   "name": "VEX V5 Robotics Competition - Fenix24 League",
+   "start": "2026-10-06",
+   "end": "2026-11-17",
+   "streams": [
+    "https://www.youtube.com/channel/UCaWzcZC0Akf_15WRrdIopBg"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4870",
+   "name": "Smoky Mountain Forge",
+   "start": "2026-10-07",
+   "end": "2026-10-08",
+   "streams": [
+    "https://www.youtube.com/@AlchemyGlobalSTEM"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4846",
+   "name": "Smoky Mountain Forge",
+   "start": "2026-10-09",
+   "end": "2026-10-10",
+   "streams": [
+    "https://www.youtube.com/@AlchemyGlobalSTEM"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4702",
+   "name": "Rio Hondo MS League - VEX V5 Invitational",
+   "start": "2026-10-10",
+   "end": "2027-01-30",
+   "streams": [
+    "https://youtube.com/live/SsTaU-Ll-qM?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4646",
+   "name": "Robolabs VEX V5 Robotics Competition #2",
+   "start": "2026-10-10",
+   "end": "2026-10-10",
+   "streams": [
+    "https://youtube.com/live/dejfCm5zZVg?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65992",
+   "name": "Rumble in the Desert",
+   "start": "2026-10-10",
+   "end": "2026-10-10",
+   "streams": [
+    "https://sportsengineplay.com/Local-Live/Granada-Hills-Charter/Granada-Hills-Charter-Robotics/game/Rumble-in-the-Desert-VEX-Robotics-Competition-2026-10-10?video_id=6ac51b127b6f941a6c829fbd"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5237",
+   "name": "VEX V5 Robotics Competition - TN Valley Robotics League (TNVR)",
+   "start": "2026-10-13",
+   "end": "2026-12-01",
+   "streams": [
+    "https://www.youtube.com/channel/UCaWzcZC0Akf_15WRrdIopBg"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4213",
+   "name": "Kern Robotics High School League '26-'27 - AM",
+   "start": "2026-10-17",
+   "end": "2027-01-09",
+   "streams": [
+    "https://youtube.com/live/Iyk7-I85dUE?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4214",
+   "name": "Kern Robotics High School League '26-'27 - PM",
+   "start": "2026-10-17",
+   "end": "2027-01-09",
+   "streams": [
+    "https://youtube.com/live/wLq7bpxQR6M?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4242",
+   "name": "Caston Cobweb Classic VEX V5 Robotics Competition",
+   "start": "2026-10-17",
+   "end": "2026-10-17",
+   "streams": [
+    "https://www.youtube.com/@castonrobotics"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4307",
+   "name": "2026 San Diego VEX Ninth Annual MS Only Open Tournament",
+   "start": "2026-10-17",
+   "end": "2026-10-17",
+   "streams": [
+    "https://www.youtube.com/@SUHSDSTEAM/live"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4537",
+   "name": "CVCHS UGLY Robotics Override #1 (Moved to SAT 10/17/2026)",
+   "start": "2026-10-17",
+   "end": "2026-10-17",
+   "streams": [
+    "https://www.youtube.com/@UglyRobotics"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4576",
+   "name": "9185 Pre-Season Pancake Breakfast VEX V5 HS Tournament",
+   "start": "2026-10-17",
+   "end": "2026-10-17",
+   "streams": [
+    "https://youtube.com/live/4WHf-g-Qtcc?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4982",
+   "name": "Beach Brawl @ McBride High School",
+   "start": "2026-10-17",
+   "end": "2026-10-17",
+   "streams": [
+    "https://youtube.com/live/gIXlJm1aV_o?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65955",
+   "name": "VEX Tournament Qualifier - Override 2026",
+   "start": "2026-10-17",
+   "end": "2026-10-17",
+   "streams": [
+    "https://www.youtube.com/@cteearobotics8294/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5052",
+   "name": "starting is ez - MS/HS Blended",
+   "start": "2026-10-18",
+   "end": "2026-10-18",
+   "streams": [
+    "https://www.youtube.com/@roboticsisez"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65671",
+   "name": "Beavercreek Robotics VEX V5 Robotics Competition League",
+   "start": "2026-10-22",
+   "end": "2027-02-11",
+   "streams": [
+    "https://youtube.com/playlist?list=PLN7hwQGX-TAV54VcrlPZE2NtoskTs7qrQ&si=NADcxOW0Mx0lLmUu"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4219",
+   "name": "Bruin in the Den | VEX V5 Robotics Competition",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://www.youtube.com/live/ddy_jjgFO44?si=AMtT9bw75nHRK4Eo"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4574",
+   "name": "VEX V5 Robotics Competition – SEMS Spooktacular",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://www.youtube.com/@margarettrent2631/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4575",
+   "name": "VEX V5 Robotics Competition – SEMS Spooktacular",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://www.youtube.com/@margarettrent2631/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4651",
+   "name": "DRC VEX V5 Robotics Competition #1",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://youtube.com/live/dejfCm5zZVg?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4758",
+   "name": "North Union High School Qualifier",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://www.youtube.com/@kristimatlack772/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5187",
+   "name": "2026 Idaho V5 Override Season Opener",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://www.nfhsnetwork.com/schools/nampa-christian-high-school-nampa-id"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5464",
+   "name": "UT STEM Outreach at Vista School",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://www.youtube.com/live/qBTyF1TbGi0?si=mfxTrHLfSULAv4cr"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65764",
+   "name": "Battle in the Bullpen",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://www.youtube.com/@ArborViewTelevision/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66120",
+   "name": "Override @ Tucker High School V5 Tournament",
+   "start": "2026-10-24",
+   "end": "2026-10-24",
+   "streams": [
+    "https://www.youtube.com/live/88mJD4lB7k0"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4596",
+   "name": "The Lobstah Bowl VEX V5 Robotics Competition Spotlight Event",
+   "start": "2026-10-30",
+   "end": "2026-11-01",
+   "streams": [
+    "https://www.youtube.com/watch?v=LmBIKUcyCoI"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4212",
+   "name": "Centennial roBOOtics SPOOKtacular 2026",
+   "start": "2026-10-31",
+   "end": "2026-10-31",
+   "streams": [
+    "https://youtube.com/live/aPlgfR1hr7M?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4234",
+   "name": "Caution Tape VEX V5 Robotics Competition Halloween Qualifier",
+   "start": "2026-10-31",
+   "end": "2026-10-31",
+   "streams": [
+    "https://www.youtube.com/watch?v=3XiT_3haGR4"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4759",
+   "name": "North Union Middle School HALLOWEEN Qualifier",
+   "start": "2026-10-31",
+   "end": "2026-10-31",
+   "streams": [
+    "https://www.youtube.com/@kristimatlack772/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65686",
+   "name": "2026 Fall Trevecca Trojan Tournament",
+   "start": "2026-10-31",
+   "end": "2026-10-31",
+   "streams": [
+    "https://www.youtube.com/live/TNCuP2-dGHw"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65720",
+   "name": "Cyber Buggies' Torque or Treat VEX V5 Robotics Competition",
+   "start": "2026-10-31",
+   "end": "2026-10-31",
+   "streams": [
+    "https://youtube.com/live/v1vQEwrwngY?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65956",
+   "name": "SKG Boo Bash",
+   "start": "2026-10-31",
+   "end": "2026-10-31",
+   "streams": [
+    "https://www.youtube.com/live/BfC5xHLMdbg"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4351",
+   "name": "Illini Cornfield Clash Jr. Fall Event",
+   "start": "2026-11-07",
+   "end": "2026-11-07",
+   "streams": [
+    "https://www.youtube.com/watch?v=9H4powqTyUA"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4701",
+   "name": "Lanier Middle School Override Tournament 1",
+   "start": "2026-11-07",
+   "end": "2026-11-07",
+   "streams": [
+    "https://www.youtube.com/@lmsvideowall2484/featured"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4903",
+   "name": "Stauffer Challenge Tournament November MS Only",
+   "start": "2026-11-07",
+   "end": "2026-11-07",
+   "streams": [
+    "https://www.youtube.com/@stauffervideoproduction5954/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4961",
+   "name": "Supernova Spectacular Middle School Tournament",
+   "start": "2026-11-07",
+   "end": "2026-11-07",
+   "streams": [
+    "https://www.youtube.com/@supernovarobotics3324/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5118",
+   "name": "2026 Bear River Ice Cream Social",
+   "start": "2026-11-07",
+   "end": "2026-11-07",
+   "streams": [
+    "https://www.youtube.com/live/-YRrALicJ3M?si=Ocqh_4qAvvWdVeX2"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66057",
+   "name": "Dan Spak Memorial",
+   "start": "2026-11-07",
+   "end": "2026-11-07",
+   "streams": [
+    "https://www.youtube.com/live/zix-9q6S2dA?si=fYS7Vp2_ecK50lOa"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66538",
+   "name": "Lithonia VEX Robotics Tournament",
+   "start": "2026-11-07",
+   "end": "2026-11-07",
+   "streams": [
+    "https://youtube.com/live/Vs-KnLh8L9E"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4223",
+   "name": "OWL Firehouse Fall Classic | VEX V5 Blended Tournament",
+   "start": "2026-11-08",
+   "end": "2026-11-08",
+   "streams": [
+    "https://youtube.com/live/1VaNmuUAsVA?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5240",
+   "name": "Supernova Spectacular High School Tournament",
+   "start": "2026-11-08",
+   "end": "2026-11-08",
+   "streams": [
+    "https://www.youtube.com/@supernovarobotics3324/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65944",
+   "name": "PickTown VEX V5 Robotics Competition LEAGUE",
+   "start": "2026-11-10",
+   "end": "2027-02-19",
+   "streams": [
+    "https://www.youtube.com/@6741Robotics/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4762",
+   "name": "Central Ohio HIGH SCHOOL League; Richwood, Ohio",
+   "start": "2026-11-12",
+   "end": "2027-02-11",
+   "streams": [
+    "https://www.youtube.com/@kristimatlack772/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5024",
+   "name": "West Holmes Robotics VEX V5 Robotics Competition",
+   "start": "2026-11-13",
+   "end": "2026-11-13",
+   "streams": [
+    "https://www.youtube.com/@WHRobotics1/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65660",
+   "name": "Sarah Heinz House V5RC Qualifier",
+   "start": "2026-11-13",
+   "end": "2026-11-13",
+   "streams": [
+    "https://www.youtube.com/watch?v=Pg9DbOPRrX0"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4640",
+   "name": "Kettering University Override Tournament: Bulldog Bash",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://www.twitch.tv/ketteringrobotics1"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4653",
+   "name": "AOE Robotics V5RC Challenge",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://youtube.com/live/IiwYiwHgHJY"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4983",
+   "name": "Beach Brawl @ McBride High School",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://youtube.com/live/oxCzx8uHouU?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5021",
+   "name": "West Holmes Robotics VEX V5 Robotics Competition",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://www.youtube.com/@WHRobotics1/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5212",
+   "name": "York VEX V5 Coastal Classic",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://www.youtube.com/c/RoboticsInstituteofMaine"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5392",
+   "name": "The Social Hour Open",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://www.youtube.com/@CaldwellRobotics"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65638",
+   "name": "8th Annual All Saints VEX V5 Robotics Competition Tournament",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://youtube.com/live/NeHNjY7oFY4?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65815",
+   "name": "Compétition de robotique VEX V5 Override - Cowansville",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://youtube.com/live/BbyBtzbTfSc?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65855",
+   "name": "Welcome to the Jungle Robotics Tournament",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://youtube.com/live/UYObaJ5lN34"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66366",
+   "name": "Lake Stevens Turkey Trot, MS&HS",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://www.spacex.com/launches/starship-flight-15"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66664",
+   "name": "AICS VEX V5 Scrimmage",
+   "start": "2026-11-14",
+   "end": "2026-11-14",
+   "streams": [
+    "https://youtube.com/live/BrfFTY6YNU4?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4984",
+   "name": "Beach Brawl @ McBride High School",
+   "start": "2026-11-15",
+   "end": "2026-11-15",
+   "streams": [
+    "https://youtube.com/live/WKZZXeh5J38?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5284",
+   "name": "Saratoga VEX V5 Robotics Competition #3",
+   "start": "2026-11-15",
+   "end": "2026-11-15",
+   "streams": [
+    "https://www.youtube.com/live/UkEmovGTJuU?feature=shared"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5232",
+   "name": "White House 11th Annual Tournament",
+   "start": "2026-11-20",
+   "end": "2026-11-21",
+   "streams": [
+    "https://youtube.com/live/EywbjiB_Seg?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5322",
+   "name": "Middle School Madness VEX Override V5 Robotics Competition",
+   "start": "2026-11-21",
+   "end": "2026-11-21",
+   "streams": [
+    "https://youtube.com/live/ZWg_LzBWL7M?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65827",
+   "name": "Capital Beltway Challenge",
+   "start": "2026-11-21",
+   "end": "2026-11-21",
+   "streams": [
+    "https://www.youtube.com/watch?v=Ekk8-ntmpGE"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65888",
+   "name": "Midcoast Maineiacs VEX V5 Robotics Turkey Bowl",
+   "start": "2026-11-21",
+   "end": "2026-11-21",
+   "streams": [
+    "https://www.youtube.com/watch?v=d6b7e_hl-F4"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65904",
+   "name": "Cabot Panther Override Classic",
+   "start": "2026-11-21",
+   "end": "2026-11-21",
+   "streams": [
+    "https://youtube.com/live/We4QwQsJQaI?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65987",
+   "name": "Vallivue Robotics Tournament",
+   "start": "2026-11-21",
+   "end": "2026-11-21",
+   "streams": [
+    "https://youtube.com/vallivuevideo"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66090",
+   "name": "Cabot Panther Override Classic: MS",
+   "start": "2026-11-21",
+   "end": "2026-11-21",
+   "streams": [
+    "https://youtube.com/live/We4QwQsJQaI?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66673",
+   "name": "Rumble in the Jungle",
+   "start": "2026-11-21",
+   "end": "2026-11-21",
+   "streams": [
+    "https://sportsengineplay.com/Local-Live/Granada-Hills-Charter/Granada-Hills-Charter-Robotics/game/Rumble-in-the-Jungle-VEX-Robotics-Competition-2026-11-21?video_id=6ac51b587b6f941a6c82a071"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66881",
+   "name": "Bountiful High Robotics Competition",
+   "start": "2026-11-21",
+   "end": "2026-11-21",
+   "streams": [
+    "https://www.youtube.com/watch?v=XwRD_p-UB7I"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5280",
+   "name": "WAVE at WPI Signature Event",
+   "start": "2026-12-03",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.twitch.tv/wpi_vex_robotics"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65581",
+   "name": "Triway Robotics Middle School December Classic Tournament",
+   "start": "2026-12-04",
+   "end": "2026-12-04",
+   "streams": [
+    "https://www.youtube.com/live/C9J_o5l6DhM"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4905",
+   "name": "Griffiths Gauntlet – December Invitational MS Only",
+   "start": "2026-12-04",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/@stauffervideoproduction5954/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4276",
+   "name": "1x Robotics Presents: Meta in the Making @ DTC Mall",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/@1xRobotics"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4559",
+   "name": "Placer Robotics/Cyber Cowboys VEX V5 Override Tournament (MS)",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/@PlacerRobotics/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4635",
+   "name": "Hereford Zone Robotics Override Stampede",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/user/929HZR"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4659",
+   "name": "Override Tournament at Lutheran High School",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.twitch.tv/luhi_robotics_competition"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4679",
+   "name": "Robolabs VEX V5 Robotics Competition #3",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://youtube.com/live/dejfCm5zZVg?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5055",
+   "name": "competing is ez - MS",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/@roboticsisez"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5263",
+   "name": "Override @ McCallum",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/channel/UCfYLoXdoqYwL8IH5vM37GUQ/videos"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5333",
+   "name": "Purdue ACM SIGBots Fall VEX V5 Robotics Competition",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/watch?v=uE-SOQCh6Vg"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5387",
+   "name": "TUSD MS Override",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/channel/UC-grQ9qvMoKXjtxOPDrC-yg"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5396",
+   "name": "Lanier Middle School Override Tournament 2",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/@lmsvideowall2484/featured"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5465",
+   "name": "Vista VEXperience",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/@VistaRobotics/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65567",
+   "name": "Triway Robotics High School December Classic Tournament",
+   "start": "2026-12-05",
+   "end": "2026-12-05",
+   "streams": [
+    "https://www.youtube.com/live/Wao9OhpsQdw"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4738",
+   "name": "Placer Robotics VEX V5 Override Tournament (HS & MS)",
+   "start": "2026-12-06",
+   "end": "2026-12-06",
+   "streams": [
+    "https://www.youtube.com/@PlacerRobotics/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5057",
+   "name": "competing is ez - HS",
+   "start": "2026-12-06",
+   "end": "2026-12-06",
+   "streams": [
+    "https://www.youtube.com/@roboticsisez"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5274",
+   "name": "The Valley of Vex",
+   "start": "2026-12-11",
+   "end": "2026-12-11",
+   "streams": [
+    "https://youtube.com/live/1F45-xeGKp0?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65646",
+   "name": "Omaha North High School Robotics Tournament",
+   "start": "2026-12-11",
+   "end": "2026-12-11",
+   "streams": [
+    "https://striv.tv/omaha-north/"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66310",
+   "name": "Northern Ontario VEX V5 Robotics Competition: Override",
+   "start": "2026-12-11",
+   "end": "2026-12-12",
+   "streams": [
+    "https://riverside.com/studio/luke-cyrs-studio"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4493",
+   "name": "Brampton VEX V5 Robotics Competition Override Qualifier",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://www.youtube.com/live/hMBMDBqVKS4?si=_7-K173EVvuiIHch"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4689",
+   "name": "VEX V5 Robotics Competition- Jingle Bots! Winter Brawl",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://www.youtube.com/@margarettrent2631/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4690",
+   "name": "VEX V5 Robotics Competition - Jingle Bots! Winter Brawl",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://www.youtube.com/@margarettrent2631/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4985",
+   "name": "Beach Brawl @ McBride High School",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://youtube.com/live/EtFcv0fV2qE?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5056",
+   "name": "Grand Forks Frosty Gears Tournament",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://www.youtube.com/@ndvex"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66249",
+   "name": "Clarkston High Vex Tournament 26-27",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://youtube.com/live/hVzGbdmrYy0"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66465",
+   "name": "BHS Holiday Bot Bash",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://youtube.com/live/Her5W0DC-_g"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66927",
+   "name": "STEM Innovation Academy VEX V5 Robotics Competition (HS)",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://youtube.com/live/2kIUzn-Fh2k"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66950",
+   "name": "STEM Innovation Academy VEX V5 Robotics Competition (MS)",
+   "start": "2026-12-12",
+   "end": "2026-12-12",
+   "streams": [
+    "https://youtube.com/live/2d5o65ZzMbE"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66768",
+   "name": "Robotfun VEX V5 New England December Qualifier",
+   "start": "2026-12-13",
+   "end": "2026-12-13",
+   "streams": [
+    "https://www.youtube.com/watch?v=6VMlyKRt-Tc&t=42s"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65762",
+   "name": "Arsenal Tech Override Winter Invitational Event",
+   "start": "2026-12-16",
+   "end": "2026-12-16",
+   "streams": [
+    "https://www.youtube.com/live/DJb69bb3lGc"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4707",
+   "name": "DRC VEX V5 Robotics Competition #2",
+   "start": "2026-12-19",
+   "end": "2026-12-19",
+   "streams": [
+    "https://youtube.com/live/dejfCm5zZVg?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66116",
+   "name": "NCS V5 Frostbyte Open Blended",
+   "start": "2026-12-19",
+   "end": "2026-12-19",
+   "streams": [
+    "https://youtube.com/brandywinebots"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67362",
+   "name": "Override: Baltimore Bot Battle (V5)",
+   "start": "2026-12-19",
+   "end": "2026-12-19",
+   "streams": [
+    "https://youtube.com/live/FA0lGunE1Ts?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65867",
+   "name": "Columbus Blue Jackets Holiday Classic VEX V5 Robotics Competition",
+   "start": "2026-12-22",
+   "end": "2026-12-22",
+   "streams": [
+    "https://www.youtube.com/@ohiovexrobotics/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4671",
+   "name": "Sugar Rush VEX V5 Robotics Competition Signature Event",
+   "start": "2027-01-03",
+   "end": "2027-01-04",
+   "streams": [
+    "https://www.youtube.com/@vexmenrobotics"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4503",
+   "name": "2027 ASIJ VEX V5 Robotics Competition™ Tournament",
+   "start": "2027-01-08",
+   "end": "2027-01-09",
+   "streams": [
+    "https://www.youtube.com/@ASIJ_TV"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5293",
+   "name": "PICKTOWN THROWDOWN VEX V5 Robotics Competition",
+   "start": "2027-01-09",
+   "end": "2027-01-09",
+   "streams": [
+    "https://www.youtube.com/@6741Robotics/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5300",
+   "name": "6th Annual Plainwell Robotics Club Qualifier Tournament",
+   "start": "2027-01-09",
+   "end": "2027-01-09",
+   "streams": [
+    "https://www.youtube.com/@plainwellroboticsclub7983"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5457",
+   "name": "Spearfish Qualifier",
+   "start": "2027-01-09",
+   "end": "2027-01-09",
+   "streams": [
+    "https://www.youtube.com/live/9H5_EPgcysg"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65846",
+   "name": "6th Annual Plainwell Robotics Club Qualifier Tournament",
+   "start": "2027-01-10",
+   "end": "2027-01-10",
+   "streams": [
+    "https://www.youtube.com/@plainwellroboticsclub7983"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-67136",
+   "name": "Eagle Hill VEX V5 Override January Tournament",
+   "start": "2027-01-10",
+   "end": "2027-01-10",
+   "streams": [
+    "https://www.youtube.com/@PioneerRoboticsEHS"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5236",
+   "name": "VEX V5 Robotics Competition – Bolt Up Chattanooga Show Down",
+   "start": "2027-01-15",
+   "end": "2027-01-16",
+   "streams": [
+    "https://www.youtube.com/watch?v=oMF_kewRG7U&ab_channel=ChargerRobotics663"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-65537",
+   "name": "The North Dakota VEX V5 Robotics Competition Signature Event",
+   "start": "2027-01-15",
+   "end": "2027-01-16",
+   "streams": [
+    "https://vimeo.com/event/5627773/embed/interaction"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5007",
+   "name": "Beach Brawl @ McBride High School",
+   "start": "2027-01-16",
+   "end": "2027-01-16",
+   "streams": [
+    "https://youtube.com/live/ElCA_JeRDy8?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66142",
+   "name": "Battle by the Lake - Override",
+   "start": "2027-01-16",
+   "end": "2027-01-16",
+   "streams": [
+    "https://www.youtube.com/@LTHSRobotics/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-66253",
+   "name": "Caston Mid-Season Mayhem VEX V5 Robotics Competition",
+   "start": "2027-01-16",
+   "end": "2027-01-16",
+   "streams": [
+    "https://www.youtube.com/@castonrobotics"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66313",
+   "name": "Override at The Palace on the Hill",
+   "start": "2027-01-16",
+   "end": "2027-01-16",
+   "streams": [
+    "https://youtube.com/@OCSRobotics"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-67003",
+   "name": "Caston Mid-Season Mayhem VEX V5 Robotics Competition",
+   "start": "2027-01-16",
+   "end": "2027-01-16",
+   "streams": [
+    "https://www.youtube.com/@castonrobotics"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5008",
+   "name": "Beach Brawl @ McBride High School",
+   "start": "2027-01-17",
+   "end": "2027-01-17",
+   "streams": [
+    "https://youtube.com/live/BrDXopWvA9Q?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4691",
+   "name": "Kalahari Classic Middle School Signature Event",
+   "start": "2027-01-20",
+   "end": "2027-01-21",
+   "streams": [
+    "https://www.youtube.com/@kalahariclassic/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66238",
+   "name": "Waterpark Rampage @ the Kalahari Classic",
+   "start": "2027-01-20",
+   "end": "2027-01-21",
+   "streams": [
+    "https://www.youtube.com/@kalahariclassic/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4338",
+   "name": "Middle School | Thailand VEX V5 National Championship 26-27",
+   "start": "2027-01-21",
+   "end": "2027-01-22",
+   "streams": [
+    "https://youtube.com/@ALLRobotics-TH"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4339",
+   "name": "High School | Thailand VEX V5 National Championship 26-27",
+   "start": "2027-01-21",
+   "end": "2027-01-22",
+   "streams": [
+    "https://youtube.com/@ALLRobotics-TH"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4692",
+   "name": "Kalahari Classic High School Signature Event",
+   "start": "2027-01-22",
+   "end": "2027-01-23",
+   "streams": [
+    "https://www.youtube.com/@kalahariclassic/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65885",
+   "name": "Ignite the Northwest is Back to Back VEX V5 Signature Event",
+   "start": "2027-01-22",
+   "end": "2027-01-24",
+   "streams": [
+    "https://www.youtube.com/@igniterobotics"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4532",
+   "name": "discoveries are ez Spotlight Event @ Discovery Cube OC - MS",
+   "start": "2027-01-23",
+   "end": "2027-01-23",
+   "streams": [
+    "https://www.youtube.com/@roboticsisez"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4729",
+   "name": "Tri-Valley VEX V5 Robotics Competition #2",
+   "start": "2027-01-23",
+   "end": "2027-01-23",
+   "streams": [
+    "https://youtube.com/live/dejfCm5zZVg?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5037",
+   "name": "Tiger Robotics HS VEX V5RC Override",
+   "start": "2027-01-23",
+   "end": "2027-01-23",
+   "streams": [
+    "https://youtube.com/live/mzvuUH6QtSg?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5038",
+   "name": "Tiger Robotics MS VEX V5RC Override",
+   "start": "2027-01-23",
+   "end": "2027-01-23",
+   "streams": [
+    "https://youtube.com/live/mzvuUH6QtSg?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-65533",
+   "name": "Lanier Middle School Override Tournament 3",
+   "start": "2027-01-23",
+   "end": "2027-01-23",
+   "streams": [
+    "https://www.youtube.com/@lmsvideowall2484/featured"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66203",
+   "name": "Ashbury College MS/HS V5RC Override with Skills/Judging",
+   "start": "2027-01-23",
+   "end": "2027-01-23",
+   "streams": [
+    "https://youtube.com/live/16ZWf7z6lWU"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66262",
+   "name": "Infinite Override Yarmouth Qualifier",
+   "start": "2027-01-23",
+   "end": "2027-01-23",
+   "streams": [
+    "https://www.youtube.com/@RoboticsInstituteofMaine"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5050",
+   "name": "discoveries are ez Spotlight Event @ Discovery Cube OC - HS",
+   "start": "2027-01-24",
+   "end": "2027-01-24",
+   "streams": [
+    "https://www.youtube.com/@roboticsisez"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66367",
+   "name": "Cavelero Cup - Middle School Only",
+   "start": "2027-01-29",
+   "end": "2027-01-30",
+   "streams": [
+    "https://www.youtube.com/live/ASr_ASXo6K8?feature=shared"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66368",
+   "name": "Cavelero Cup - High School Only",
+   "start": "2027-01-29",
+   "end": "2027-01-30",
+   "streams": [
+    "https://www.youtube.com/live/FQi8zQlOcYc?feature=shared"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5389",
+   "name": "TUSD Extravaganza Invitational",
+   "start": "2027-01-30",
+   "end": "2027-01-30",
+   "streams": [
+    "https://www.youtube.com/channel/UC-grQ9qvMoKXjtxOPDrC-yg"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65782",
+   "name": "Beach Brawl & SCA @ McBride High School",
+   "start": "2027-01-30",
+   "end": "2027-01-30",
+   "streams": [
+    "https://youtube.com/live/6bEgeuL867A?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66060",
+   "name": "CovCath Colonel Classic (12th Annual) - MS/HS",
+   "start": "2027-01-30",
+   "end": "2027-01-30",
+   "streams": [
+    "https://www.youtube.com/@CovCath1925/live/"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67098",
+   "name": "Sumner/Robertson County Invitational",
+   "start": "2027-01-30",
+   "end": "2027-01-30",
+   "streams": [
+    "https://www.youtube.com/live/bgD0-fgl4-k?si=fVHiFds5HX6OztlY"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5340",
+   "name": "CVCHS UGLY Robotics Override #2 (Moved to SUN 01/31)",
+   "start": "2027-01-31",
+   "end": "2027-01-31",
+   "streams": [
+    "https://www.youtube.com/@UglyRobotics"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65783",
+   "name": "Beach Brawl & SCA @ McBride High School",
+   "start": "2027-01-31",
+   "end": "2027-01-31",
+   "streams": [
+    "https://youtube.com/live/Yy2InVlP-G0?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-66808",
+   "name": "VEX V5 Robotics Competition | Garden City Gambit | (MS/HS)",
+   "start": "2027-01-31",
+   "end": "2027-01-31",
+   "streams": [
+    "https://www.youtube.com/channel/UCEIhkoJ6CsytFGkTBjl-dsQ"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4331",
+   "name": "1x Robotics X The Potomac School Presents: Meta Broken",
+   "start": "2027-02-06",
+   "end": "2027-02-06",
+   "streams": [
+    "https://www.youtube.com/@1xRobotics"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4332",
+   "name": "1x Robotics X The Potomac School Presents: Meta Broken",
+   "start": "2027-02-06",
+   "end": "2027-02-06",
+   "streams": [
+    "https://www.youtube.com/@1xRobotics"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4767",
+   "name": "DRC VEX V5 Robotics Competition #3",
+   "start": "2027-02-06",
+   "end": "2027-02-06",
+   "streams": [
+    "https://youtube.com/live/dejfCm5zZVg?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5058",
+   "name": "gg ez - Middle School",
+   "start": "2027-02-06",
+   "end": "2027-02-06",
+   "streams": [
+    "https://www.youtube.com/@roboticsisez"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-65970",
+   "name": "West Holmes VEX V5 Robotics Competition",
+   "start": "2027-02-06",
+   "end": "2027-02-06",
+   "streams": [
+    "https://www.youtube.com/@WHRobotics1/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5059",
+   "name": "gg ez - High School",
+   "start": "2027-02-07",
+   "end": "2027-02-07",
+   "streams": [
+    "https://www.youtube.com/@roboticsisez"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4572",
+   "name": "Bots @ Bristol VEX V5 HS Robotics Competition™ Signature Event",
+   "start": "2027-02-10",
+   "end": "2027-02-11",
+   "streams": [
+    "https://www.youtube.com/@margarettrent2631/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4571",
+   "name": "Bots @ Bristol VEX V5 MS Robotics Competition™ Signature Event",
+   "start": "2027-02-11",
+   "end": "2027-02-12",
+   "streams": [
+    "https://www.youtube.com/@margarettrent2631/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4355",
+   "name": "Mecha Mayhem 2027 Signature Event",
+   "start": "2027-02-12",
+   "end": "2027-02-14",
+   "streams": [
+    "https://www.youtube.com/@WestMechRobotics/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4356",
+   "name": "Mecha Mayhem 2027 Signature Event",
+   "start": "2027-02-12",
+   "end": "2027-02-14",
+   "streams": [
+    "https://www.youtube.com/@WestMechRobotics/streams"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5009",
+   "name": "Beach Brawl @ McBride High School",
+   "start": "2027-02-13",
+   "end": "2027-02-13",
+   "streams": [
+    "https://youtube.com/live/LNUW3fJkf1U?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-66014",
+   "name": "2027 Central Coast VEX Robotics Competition",
+   "start": "2027-02-13",
+   "end": "2027-02-13",
+   "streams": [
+    "https://www.youtube.com/watch?v=V3e3rjvZwrI"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66615",
+   "name": "Ignite's Override Overload",
+   "start": "2027-02-13",
+   "end": "2027-02-13",
+   "streams": [
+    "https://www.youtube.com/watch?v=3mooCUhNJWA"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-67321",
+   "name": "PiRA V5 Skills Only",
+   "start": "2027-02-13",
+   "end": "2027-02-13",
+   "streams": [
+    "https://www.youtube.com/@PiRABots"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67621",
+   "name": "Override ausTIN CANs",
+   "start": "2027-02-13",
+   "end": "2027-02-13",
+   "streams": [
+    "https://www.youtube.com/channel/UCfYLoXdoqYwL8IH5vM37GUQ/videos"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-65784",
+   "name": "Windowboy Extravaganza @ McBride High School",
+   "start": "2027-02-14",
+   "end": "2027-02-14",
+   "streams": [
+    "https://youtube.com/live/rSfele-VuRI?feature=share"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4221",
+   "name": "Prowl at the Potomac | VEX V5 MS Spotlight Event",
+   "start": "2027-02-19",
+   "end": "2027-02-20",
+   "streams": [
+    "https://www.youtube.com/live/8aX9Z0cCk6I?si=6MFwSZYwFjjuED46"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4769",
+   "name": "DRC VEX V5 Robotics Competition #4",
+   "start": "2027-02-20",
+   "end": "2027-02-20",
+   "streams": [
+    "https://youtube.com/live/dejfCm5zZVg?feature=share"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-66780",
+   "name": "Spring VEX Robotics InFRAtational",
+   "start": "2027-02-20",
+   "end": "2027-02-20",
+   "streams": [
+    "https://www.youtube.com/@FRAPanthersTV"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4220",
+   "name": "Prowl at the Potomac | VEX V5 HS Spotlight Event",
+   "start": "2027-02-20",
+   "end": "2027-02-21",
+   "streams": [
+    "https://www.youtube.com/live/Mr3DmfOiXnE?si=yJaWTTi-hkHSWk2q"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67169",
+   "name": "Maine State VEX V5 Middle School Championship - Override",
+   "start": "2027-02-26",
+   "end": "2027-02-27",
+   "streams": [
+    "https://www.youtube.com/c/RoboticsInstituteofMaine/"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67170",
+   "name": "Maine State VEX V5 High School Championship - Override",
+   "start": "2027-02-26",
+   "end": "2027-02-27",
+   "streams": [
+    "https://www.youtube.com/c/RoboticsInstituteofMaine/"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66640",
+   "name": "Ontario HS Provincial V5RC Championships",
+   "start": "2027-02-26",
+   "end": "2027-02-28",
+   "streams": [
+    "https://www.youtube.com/live/q237DUnWgXs"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-65635",
+   "name": "Georgia VEX V5 Robotics Competition MS State Championship",
+   "start": "2027-02-27",
+   "end": "2027-02-27",
+   "streams": [
+    "https://www.youtube.com/live/9M16Ao2ica4?si=cL3JwHWXDQbMpipw"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66641",
+   "name": "Ontario MS Provincial V5RC Championships",
+   "start": "2027-02-28",
+   "end": "2027-02-28",
+   "streams": [
+    "https://www.youtube.com/live/oWVGv4RKsCM"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5174",
+   "name": "2027 Ohio VEX V5 Robotics Competition State Championship",
+   "start": "2027-03-03",
+   "end": "2027-03-04",
+   "streams": [
+    "https://www.youtube.com/@ohiovexrobotics/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66529",
+   "name": "MN VEX V5 - State Championship - HS",
+   "start": "2027-03-04",
+   "end": "2027-03-05",
+   "streams": [
+    "https://vimeo.com/event/5772672/embed/interaction"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66530",
+   "name": "MN VEX V5 State Championship - MS",
+   "start": "2027-03-04",
+   "end": "2027-03-05",
+   "streams": [
+    "https://vimeo.com/event/5772679/embed/interaction"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-5175",
+   "name": "2027 Ohio VEX V5 Robotics Competition State Championship",
+   "start": "2027-03-05",
+   "end": "2027-03-06",
+   "streams": [
+    "https://www.youtube.com/@ohiovexrobotics/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-66451",
+   "name": "2027 Nevada VEX V5 Robotics State Championship",
+   "start": "2027-03-05",
+   "end": "2027-03-06",
+   "streams": [
+    "https://www.youtube.com/@ArborViewTelevision/streams"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-66758",
+   "name": "2027 Washington VEX V5 Robotics State Championship",
+   "start": "2027-03-05",
+   "end": "2027-03-06",
+   "streams": [
+    "https://www.youtube.com/watch?v=-dKhmmycIoQ"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67508",
+   "name": "VEX V5 Override NJ State Championship",
+   "start": "2027-03-05",
+   "end": "2027-03-06",
+   "streams": [
+    "https://www.youtube.com/@robotrev"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67509",
+   "name": "VEX V5 Override NJ State Championship MS",
+   "start": "2027-03-05",
+   "end": "2027-03-06",
+   "streams": [
+    "https://www.youtube.com/@robotrev"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67053",
+   "name": "2027 California Region 4 VEX V5 Robotics Championship",
+   "start": "2027-03-05",
+   "end": "2027-03-07",
+   "streams": [
+    "https://www.youtube.com/@SUHSDSTEAM"
+   ]
+  },
+  {
+   "sku": "VE-V5-26-67054",
+   "name": "2027 California Region 4 VEX V5 Robotics Championship",
+   "start": "2027-03-12",
+   "end": "2027-03-14",
+   "streams": [
+    "https://www.youtube.com/@SUHSDSTEAM"
+   ]
+  },
+  {
+   "sku": "RE-V5RC-26-4304",
+   "name": "2027 VEX V5 Robotics S Florida MS Event Region Championship",
+   "start": "2027-03-13",
+   "end": "2027-03-13",
+   "streams": [
+    "https://www.youtube.com/@SFLROBOTICSALLIANCE"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-67121",
+   "name": "2027 Vex V5 Virginia State Championship",
+   "start": "2027-03-13",
+   "end": "2027-03-14",
+   "streams": [
+    "https://www.youtube.com/@1xRobotics"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-67122",
+   "name": "2027 Vex V5 Virginia State Championship",
+   "start": "2027-03-13",
+   "end": "2027-03-14",
+   "streams": [
+    "https://www.youtube.com/@1xRobotics"
+   ]
+  },
+  {
+   "sku": "VE-V5-27-66814",
+   "name": "VEX V5 Robotics Competition - EUROPEAN OPEN ANDORRA",
+   "start": "2027-03-20",
+   "end": "2027-03-21",
+   "streams": [
+    "https://www.youtube.com/user/Andorratelecom"
+   ]
+  }
+ ]
+}

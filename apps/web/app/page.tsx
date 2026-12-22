@@ -16,12 +16,13 @@ import { Chip, Icon, Logo } from "./ui";
 
 const Scan = dynamic(() => import("./scan"), { ssr: false });
 const Plotter = dynamic(() => import("./plotter"), { ssr: false });
+const Robotics = dynamic(() => import("./robotics"), { ssr: false });
 const Calculator = dynamic(() => import("./calculator"), { ssr: false });
 
 const libraries: Record<string, Preset[]> = { math: mathPresets, physics: physicsPresets };
-const sections = [["math", "Math"], ["physics", "Physics"], ["plot", "Plotter"], ["calc", "Calculator"], ["trig", "Speed Trig"], ["scan", "Scan"], ["data", "Data"]] as const;
-// Seven names have to fit across a phone
-const short: Record<string, string> = { calc: "Calc", trig: "Trig" };
+const sections = [["math", "Math"], ["physics", "Physics"], ["plot", "Plotter"], ["calc", "Calculator"], ["trig", "Speed Trig"], ["scan", "Scan"], ["data", "Data"], ["robotics", "Robotics"]] as const;
+// Eight names have to fit across a phone
+const short: Record<string, string> = { calc: "Calc", trig: "Trig", robotics: "Robots" };
 const featured = ["math/unit-circle", "physics/drag-projectile", "math/riemann", "physics/incline", "math/fourier", "physics/orbit"];
 const favoritesKey = "graphsmart.favorites";
 
@@ -33,6 +34,9 @@ const entries: Entry[] = [
   { path: "trig", name: "Speed Trig", detail: "Unit-circle values against the clock", icon: "trig" },
   { path: "scan", name: "Homework scanner", detail: "Take a photo of a problem and learn how to solve it", icon: "scan" },
   { path: "data", name: "Data", detail: "Statistics and a line of best fit", icon: "data" },
+  { path: "robotics/skills", name: "VEX World Skills", detail: "Live V5 standings, middle and high school", icon: "robotics" },
+  { path: "robotics/live", name: "VEX livestreams", detail: "V5 events on today, coming up, and replays", icon: "robotics" },
+  { path: "robotics/events", name: "VEX events", detail: "V5 competitions around the world", icon: "robotics" },
   ...(["math", "physics"] as const).flatMap((key) => libraries[key].map((p): Entry => ({ path: `${key}/${p.id}`, name: p.name, detail: p.formula, group: p.group, icon: key }))),
 ];
 const topic = (path: string) => entries.find((e) => e.path === path);
@@ -221,7 +225,7 @@ export default function Home() {
   return (
     <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-5 md:pb-0">
       <header className="sticky top-3 z-30 mt-3 flex h-14 items-center gap-3 rounded-2xl border lg:gap-6 border-rule bg-surface/85 pl-4 pr-3 shadow-sm backdrop-blur-lg">
-        <a href="#" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><Logo />GraphSmart</a>
+        <a href="#" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><Logo /><span className="md:max-[870px]:hidden">GraphSmart</span></a>
         <nav className="hidden md:flex lg:gap-1">
           {sections.map(([key, label]) => (
             <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
@@ -270,7 +274,7 @@ export default function Home() {
               </nav>
             </div>
           </div>
-        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "calc" ? <Calculator /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
+        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "calc" ? <Calculator /> : section === "robotics" ? <Robotics tab={id} /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
           <div className="rise space-y-4 pb-10">
             <section className="px-1 py-10 text-center sm:py-14">
               <h1 className="text-balance text-4xl font-semibold tracking-tight text-brand sm:text-5xl">What are we graphing today?</h1>
@@ -302,6 +306,16 @@ export default function Home() {
               <a href="#scan" className="rounded-lg bg-[#6633ee] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#5424d6]">Scan a problem</a>
             </section>
 
+            <section className="card flex flex-wrap items-center gap-4 p-5">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-tint text-brand"><Icon name="robotics" className="h-6 w-6" /></span>
+              <div className="min-w-48 flex-1">
+                <h2 className="kicker">VEX V5 Robotics</h2>
+                <p className="label">Live World Skills standings, events and livestreams for middle and high school.</p>
+              </div>
+              <a href="#robotics/live" className="button px-4 py-2">Livestreams</a>
+              <a href="#robotics/skills" className="rounded-lg bg-[#6633ee] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#5424d6]">World Skills</a>
+            </section>
+
             <Install />
 
             <section className="card">
@@ -330,16 +344,16 @@ export default function Home() {
         <a href="https://github.com/JerryYao123/GraphSmart" className="hover:text-ink">Source on GitHub</a>
       </footer>}
 
-      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-rule bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
+      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-8 border-t border-rule bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
         {sections.map(([key, label]) => (
           <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
-            className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${section === key ? "text-brand" : "text-mute"}`}>
+            className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium min-[380px]:text-[11px] ${section === key ? "text-brand" : "text-mute"}`}>
             <Icon name={key} className="h-6 w-6" />{short[key] ?? label}
           </a>
         ))}
       </nav>
 
-      <Search open={searching} onClose={closeSearch} entries={entries} start={7} />
+      <Search open={searching} onClose={closeSearch} entries={entries} start={8} />
     </div>
   );
 }

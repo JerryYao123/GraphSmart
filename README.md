@@ -33,6 +33,14 @@ The site is an installable web app: `apps/web/app/manifest.ts` describes it and 
 
 The homework scanner (`#scan`) and the Companion call Anthropic's API straight from the browser with the visitor's own key. There is no server and no key in this repository: each person pastes theirs into the site, and it is kept in that browser's storage. `packages/shared/src/claude.ts` holds the API client and the model names. Anthropic bills the owner of the key.
 
+## VEX V5 Robotics
+
+- **World Skills** come straight from `events.vex.com` in the visitor's browser and refresh every five minutes. That feed is public but undocumented, so VEX could change it.
+- **Events** come from the official VEX Events API. Request a token at https://events.vex.com/api/v2 and save it on GitHub under Settings > Secrets and variables > Actions as `VEX_EVENTS_TOKEN`. The deploy workflow then runs `scripts/vex-events.mjs` every six hours. Without a token, only events with a livestream are listed.
+- **Livestream links** are in `apps/web/public/vex/streams.json`, copied from https://events.vex.com/webcasts on the date in the file. The API doesn't include them and that page turns automated readers away, so the file has to be updated by hand.
+
+For a new season, change `season` in `packages/shared/src/vex.ts`. GitHub pauses scheduled workflows after 60 days without a commit.
+
 ## The Companion
 
 Typing `20850` into the Speed Trig answer bar opens an AI companion. With an Anthropic key connected, Claude answers. Without one, it can run a small open model (Qwen3.5-2B, about 1.1 GB, downloaded once from Hugging Face) in the browser with WebGPU, so questions never leave the device. Unit-circle values in its answers come from `packages/math-engine`, not from the model. The on-device model needs a browser with WebGPU.

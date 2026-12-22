@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *" # keeps the VEX event list fresh
 permissions:
   contents: read
   pages: write
@@ -21,6 +23,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node scripts/vex-events.mjs
+        env:
+          VEX_EVENTS_TOKEN: ${{ secrets.VEX_EVENTS_TOKEN }}
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}

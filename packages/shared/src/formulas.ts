@@ -1,0 +1,20 @@
+/** Each topic's formula as LaTeX, by topic id. Topics described in words have none. */
+export const formulas: Record<string, string> = {
+  "number-line": "a+b=c", "area-model": "a\\times b", "fractions": "\\frac{n}{d}", "proportional": "y=kx", "linear": "y=mx+b",
+  "system": "y=m_1x+b_1,\\quad y=m_2x+b_2", "pythagoras": "a^2+b^2=c^2", "quadratic": "y=ax^2+bx+c", "cubic": "y=ax^3+bx^2+cx+d",
+  "absolute": "y=a\\left|x-h\\right|+k", "radical": "y=a\\sqrt{x-h}+k", "exponential": "y=a\\cdot b^x", "logarithm": "y=\\log_b(x)", "rational": "y=\\frac{a}{x-h}+k",
+  "sine": "y=A\\sin(Bx+C)+D", "tangent-fn": "y=a\\tan(bx)", "unit-circle": "(\\cos\\theta,\\ \\sin\\theta)", "circle": "(x-h)^2+(y-k)^2=r^2",
+  "ellipse": "\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1", "lissajous": "x=A\\sin(at+\\delta),\\quad y=A\\sin(bt)", "rose": "r=a\\cos(k\\theta)", "limacon": "r=a+b\\cos\\theta",
+  "butterfly": "r=e^{\\sin\\theta}-2\\cos4\\theta+\\sin^5\\!\\left(\\frac{2\\theta-\\pi}{24}\\right)", "hyperbola": "\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1",
+  "sequences": "a_n=a_1+(n-1)d\\quad\\text{vs}\\quad a_1r^{n-1}", "limit": "\\lim_{x\\to0}\\frac{\\sin x}{x}=1", "derivative": "f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}",
+  "riemann": "\\sum f(x_i)\\,\\Delta x\\ \\to\\ \\int_a^b f(x)\\,dx", "taylor": "\\sin x\\approx x-\\frac{x^3}{3!}+\\frac{x^5}{5!}-\\cdots", "slope-field": "\\frac{dy}{dx}=x-y",
+  "fourier": "\\text{square wave}=\\sum_{k=1}^{\\infty}\\frac{4\\sin((2k-1)x)}{(2k-1)\\pi}", "vector-field": "\\vec F=(-y+ax,\\ x+ay)", "logistic": "x_{n+1}=r\\,x_n(1-x_n)",
+  "roots-unity": "z^n=1", "level-curves": "\\sin(x)\\cos(y)=c", "ripple": "z=\\cos(2r)\\,e^{-r/3}", "saddle": "z=\\frac{x^2-y^2}{6}", "egg-carton": "z=\\sin(2x)\\cos(2y)",
+  "speed": "d=vt", "acceleration": "x=v_0t+\\tfrac12at^2", "free-fall": "y=h-\\tfrac12gt^2", "projectile": "x=v\\cos\\theta\\,t,\\quad y=h+v\\sin\\theta\\,t-\\tfrac12gt^2",
+  "drag-projectile": "F_{\\text{drag}}=-kmv^2", "terminal-velocity": "v_t=\\sqrt{\\frac{2mg}{\\rho C_dA}}", "circular": "a=\\frac{v^2}{r}", "orbit": "F=\\frac{GMm}{r^2}",
+  "newton": "F=ma", "friction": "f_s\\le\\mu_sN,\\quad f_k=\\mu_kN", "incline": "f_s\\le\\mu_sN,\\quad f_k=\\mu_kN", "torque": "\\tau=Fd", "energy-ramp": "KE+PE+\\text{heat}=\\text{constant}",
+  "collision": "m_1u_1+m_2u_2=m_1v_1+m_2v_2", "spring": "ma=-kx-cv", "pendulum": "\\alpha=-\\frac{g}{L}\\sin\\theta", "interference": "y=y_1+y_2", "standing": "\\lambda=\\frac{2L}{n}",
+  "doppler": "f'=\\frac{f\\,c}{c\\mp v_s}", "refraction": "n_1\\sin\\theta_1=n_2\\sin\\theta_2", "lens": "\\frac1f=\\frac1{d_o}+\\frac1{d_i}", "field": "E=\\frac{kq}{r^2}", "magnetic": "r=\\frac{mv}{qB}",
+  "ohm": "V=IR", "rc": "V(t)=V_0\\left(1-e^{-t/RC}\\right)", "gas": "PV=nRT", "buoyancy": "F_b=\\rho_{\\text{fluid}}Vg", "cooling": "T=T_s+(T_0-T_s)e^{-kt}",
+  "decay": "N=N_0\\left(\\tfrac12\\right)^{t/T_{1/2}}", "relativity": "\\gamma=\\frac{1}{\\sqrt{1-v^2/c^2}}", "photoelectric": "KE=hf-\\varphi",
+};

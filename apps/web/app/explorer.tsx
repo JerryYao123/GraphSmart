@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Params, Preset, View } from "@graphsmart/shared";
+import { formulas } from "@graphsmart/shared/formulas";
 import Stage from "./stage";
+import Tex from "./tex";
 import { Chip, Icon, Slider } from "./ui";
 
 const defaults = (preset: Preset): Params => Object.fromEntries(preset.params.map((p) => [p.key, p.value]));
@@ -51,20 +53,22 @@ export default function Explorer({ preset, index, total, starred, onStar }: {
         </div>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">{preset.name}</h1>
         <p className="mt-2 max-w-2xl leading-relaxed text-mute">{preset.about}</p>
-        <p className="mt-4 inline-block max-w-full rounded-lg bg-wash px-3 py-1.5 font-mono text-[13px]">{preset.formula}</p>
+        <p className="mt-4 inline-block max-w-full overflow-x-auto overflow-y-hidden rounded-xl bg-wash px-4 py-2.5 text-lg">
+          {formulas[preset.id] ? <Tex tex={formulas[preset.id]} plain={preset.formula} /> : <span className="text-base">{preset.formula}</span>}
+        </p>
       </header>
 
       <div className="mt-5 xl:grid xl:grid-cols-[minmax(0,1fr)_18rem] xl:gap-4">
         <div>
           <figure>
             {/* The preset rebuilds with the on-screen bounds, so curves reach the edges */}
-            <Stage view={view} equal={preset.equal} grid={preset.grid}
+            <Stage view={view} equal={preset.equal} grid={preset.grid} className="h-[58vh] min-h-80"
               shapes={(shown) => preset.build(params, time, shown).shapes}
               onViewChange={preset.rotate ? undefined : setUserView}
               onRotate={preset.rotate ? (dx, dy) => setParams((p) => ({
                 ...p, yaw: ((p.yaw - dx * 0.5 + 540) % 360) - 180, pitch: Math.min(90, Math.max(5, p.pitch + dy * 0.5)),
               })) : undefined} />
-            <figcaption className="label mt-2">{preset.rotate ? "Drag to rotate" : "Drag to pan, scroll or pinch to zoom"}</figcaption>
+            <figcaption className="label mt-2">{preset.rotate ? "Drag to rotate" : preset.grid === false ? "Drag to pan, scroll or pinch to zoom" : "Drag to pan, drag an axis to stretch it, scroll or pinch to zoom"}</figcaption>
           </figure>
 
           {duration > 0 && (

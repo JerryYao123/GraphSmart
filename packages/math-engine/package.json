@@ -6,7 +6,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./catalog": "./src/catalog.ts",
-    "./trig": "./src/trig.ts"
+    "./trig": "./src/trig.ts",
+    "./latex": "./src/latex.ts",
+    "./features": "./src/features.ts",
+    "./calculator": "./src/calculator.ts"
   },
   "dependencies": {
     "mathjs": "^15.3.0",

@@ -3,9 +3,10 @@ import { Fragment, useMemo } from "react";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 import { drawable, relation } from "@graphsmart/math-engine";
+import { toLatex } from "@graphsmart/math-engine/latex";
 import { C, type View } from "@graphsmart/shared";
 import { parseAnswer, type Inline } from "@graphsmart/shared/answer";
-import { draw } from "./plotter";
+import { draw } from "./plot";
 import Stage from "./stage";
 
 const typeset = new Map<string, string>();
@@ -37,7 +38,7 @@ function Graph({ equation }: { equation: string }) {
     <figure className="my-4">
       <Stage view={view} equal className="h-64" shapes={(shown) => draw(item, shown, C.violet)} />
       <figcaption className="mt-2 flex items-baseline justify-between gap-3 text-[13px]">
-        <span className="font-mono">{equation}</span>
+        <span className="text-base" dangerouslySetInnerHTML={{ __html: tex(toLatex(equation), false) }} />
         <a href={`#plot/${encodeURIComponent(equation)}`} target="_blank" className="shrink-0 font-medium text-brand hover:underline">Open in Plotter</a>
       </figcaption>
     </figure>

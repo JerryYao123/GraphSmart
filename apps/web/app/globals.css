@@ -57,6 +57,12 @@ body { @apply bg-page font-sans text-ink antialiased; -webkit-tap-highlight-colo
   .segments > button { @apply shrink-0 rounded-md border-0 bg-transparent px-3 text-mute shadow-none hover:text-ink; }
   .segments > button[aria-pressed="true"] { @apply bg-raised text-ink shadow-sm; }
 
+  .key { @apply grid h-10 place-items-center overflow-hidden rounded-lg border-transparent bg-surface p-0 text-base font-normal shadow-xs hover:bg-tint sm:h-11 sm:text-lg; }
+  .key-long { @apply text-xs sm:text-base; }
+  .key-digit { @apply text-lg font-medium sm:text-xl; background: color-mix(in srgb, var(--surface), var(--ink) 9%); }
+  .key-sign { @apply bg-tint text-brand hover:bg-brand/25; }
+  .key.primary { @apply bg-[#6633ee] font-medium text-white hover:bg-[#5424d6]; }
+
   .rise { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   /* An answer that appears a moment after its question */
   .reveal { animation: reveal 0.4s ease 1.2s both; }
@@ -74,3 +80,20 @@ dialog::backdrop { background: #0a0a0a4d; backdrop-filter: blur(3px); }
 .caret { display: inline-block; width: 7px; height: 1.05em; margin-left: 2px; vertical-align: text-bottom; border-radius: 2px; background: var(--color-brand); animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .rise, .reveal, .wave, .caret { animation: none; } }
+
+/* A box for typing maths, and the keys that go with it */
+.math-field > math-field {
+  display: block; width: 100%; padding: 8px 0; border: 0; background: transparent; color: var(--ink); font-size: 1.45rem; outline: none; cursor: text;
+  --caret-color: var(--brand); --selection-background-color: var(--tint); --selection-color: var(--ink); --contains-highlight-background-color: transparent;
+  --placeholder-color: var(--mute); --placeholder-opacity: 0.5; --smart-fence-color: var(--mute);
+}
+.math-field-large > math-field { font-size: clamp(1.7rem, 5vw, 2.2rem); }
+math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { display: none; }
+.keypad { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); background: var(--wash); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+@media (min-width: 768px) { .keypad { padding: 12px; } }
+
+/* The marker jumps to life when it catches on an intercept, peak or crossing */
+.snap { animation: snap 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.snap::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid currentColor; opacity: 0.4; }
+@keyframes snap { from { scale: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .snap { animation: none; } }

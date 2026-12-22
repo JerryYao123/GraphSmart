@@ -6,7 +6,6 @@ import { physicsPresets } from "@graphsmart/physics-engine/catalog";
 import { angleLabel, exactTrig } from "@graphsmart/math-engine/trig";
 import type { Preset, View } from "@graphsmart/shared";
 import Explorer from "./explorer";
-import Plotter from "./plotter";
 import DataTool from "./data-tool";
 import TrigTool from "./trig-tool";
 import Stage from "./stage";
@@ -16,18 +15,23 @@ import { toggleTheme, useDark } from "./theme";
 import { Chip, Icon, Logo } from "./ui";
 
 const Scan = dynamic(() => import("./scan"), { ssr: false });
+const Plotter = dynamic(() => import("./plotter"), { ssr: false });
+const Calculator = dynamic(() => import("./calculator"), { ssr: false });
 
 const libraries: Record<string, Preset[]> = { math: mathPresets, physics: physicsPresets };
-const sections = [["math", "Math"], ["physics", "Physics"], ["trig", "Speed Trig"], ["scan", "Scan"], ["plot", "Plotter"], ["data", "Data"]] as const;
+const sections = [["math", "Math"], ["physics", "Physics"], ["plot", "Plotter"], ["calc", "Calculator"], ["trig", "Speed Trig"], ["scan", "Scan"], ["data", "Data"]] as const;
+// Seven names have to fit across a phone
+const short: Record<string, string> = { calc: "Calc", trig: "Trig" };
 const featured = ["math/unit-circle", "physics/drag-projectile", "math/riemann", "physics/incline", "math/fourier", "physics/orbit"];
 const favoritesKey = "graphsmart.favorites";
 
 const entries: Entry[] = [
   { path: "math", name: "Math", detail: `${mathPresets.length} graphs, elementary school to beyond calculus`, icon: "math" },
   { path: "physics", name: "Physics", detail: `${physicsPresets.length} simulations`, icon: "physics" },
+  { path: "plot", name: "Plotter", detail: "Draw any equation or inequality", icon: "plot" },
+  { path: "calc", name: "Calculator", detail: "Scientific, in degrees or radians, with exact answers", icon: "calc" },
   { path: "trig", name: "Speed Trig", detail: "Unit-circle values against the clock", icon: "trig" },
   { path: "scan", name: "Homework scanner", detail: "Take a photo of a problem and learn how to solve it", icon: "scan" },
-  { path: "plot", name: "Plotter", detail: "Draw any equation or inequality", icon: "plot" },
   { path: "data", name: "Data", detail: "Statistics and a line of best fit", icon: "data" },
   ...(["math", "physics"] as const).flatMap((key) => libraries[key].map((p): Entry => ({ path: `${key}/${p.id}`, name: p.name, detail: p.formula, group: p.group, icon: key }))),
 ];
@@ -173,6 +177,8 @@ export default function Home() {
     addEventListener("keydown", shortcut);
     // Keeps a copy of the site on the device, so it opens without a connection
     if (process.env.NODE_ENV === "production") navigator.serviceWorker?.register("sw.js").catch(() => {});
+    // Fetched early so these two also work offline before they have ever been opened
+    navigator.serviceWorker?.ready.then(() => setTimeout(() => { import("./plotter"); import("./calculator"); }, 2500));
     return () => {
       removeEventListener("hashchange", changed);
       removeEventListener("keydown", shortcut);
@@ -219,7 +225,7 @@ export default function Home() {
         <nav className="hidden md:flex lg:gap-1">
           {sections.map(([key, label]) => (
             <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
-              className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors lg:px-3 ${section === key ? "bg-tint text-brand" : "text-mute hover:bg-wash hover:text-ink"}`}>
+              className={`rounded-lg px-2 py-1.5 text-sm font-medium transition-colors lg:px-3 ${section === key ? "bg-tint text-brand" : "text-mute hover:bg-wash hover:text-ink"}`}>
               {label}
             </a>
           ))}
@@ -264,7 +270,7 @@ export default function Home() {
               </nav>
             </div>
           </div>
-        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
+        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "calc" ? <Calculator /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
           <div className="rise space-y-4 pb-10">
             <section className="px-1 py-10 text-center sm:py-14">
               <h1 className="text-balance text-4xl font-semibold tracking-tight text-brand sm:text-5xl">What are we graphing today?</h1>
@@ -307,8 +313,8 @@ export default function Home() {
 
             <Browse />
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {entries.filter((e) => e.path === "plot" || e.path === "data").map((e) => (
+            <div className="grid gap-4 sm:grid-cols-3">
+              {entries.filter((e) => ["plot", "calc", "data"].includes(e.path)).map((e) => (
                 <a key={e.path} href={`#${e.path}`} className="card flex items-center gap-4 p-5 transition-colors hover:bg-wash">
                   <span className="grid h-11 w-11 place-items-center rounded-xl bg-tint text-brand"><Icon name={e.icon} /></span>
                   <span><span className="kicker block">{e.name}</span><span className="label">{e.detail}</span></span>
@@ -319,21 +325,21 @@ export default function Home() {
         )}
       </main>
 
-      <footer className="label flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-rule px-1 py-5">
+      {section !== "plot" && section !== "calc" && <footer className="label flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-rule px-1 py-5">
         <span>Graphs and simulations run in your browser</span>
         <a href="https://github.com/JerryYao123/GraphSmart" className="hover:text-ink">Source on GitHub</a>
-      </footer>
+      </footer>}
 
-      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-rule bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
+      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-rule bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
         {sections.map(([key, label]) => (
           <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
             className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${section === key ? "text-brand" : "text-mute"}`}>
-            <Icon name={key} className="h-6 w-6" />{label}
+            <Icon name={key} className="h-6 w-6" />{short[key] ?? label}
           </a>
         ))}
       </nav>
 
-      <Search open={searching} onClose={closeSearch} entries={entries} start={6} />
+      <Search open={searching} onClose={closeSearch} entries={entries} start={7} />
     </div>
   );
 }

@@ -1,13 +1,16 @@
 // Platform-neutral description of a picture, so web and mobile can draw the same scenes.
 export type Pt = [number, number];
-export interface View { xMin: number; xMax: number; yMin: number; yMax: number }
+/** `ratio` is how much taller a unit is drawn across than up, once someone has stretched one axis. */
+export interface View { xMin: number; xMax: number; yMin: number; yMax: number; ratio?: number }
 
 export type Shape =
-  | { k: "line"; pts: Pt[]; c?: string; w?: number; dash?: boolean; fill?: string }
+  /** `f` is the function a curve was sampled from, so a cursor on it can read exact values */
+  | { k: "line"; pts: Pt[]; c?: string; w?: number; dash?: boolean; fill?: string; f?: (x: number) => number }
   | { k: "dot"; at: Pt; c: string; r?: number }
   | { k: "arrow"; from: Pt; to: Pt; c: string; label?: string }
   | { k: "text"; at: Pt; text: string; c?: string; size?: number }
-  | { k: "segs"; segs: [number, number, number, number][]; c: string; w?: number };
+  /** `trace` marks segments that form a curve a cursor can follow */
+  | { k: "segs"; segs: [number, number, number, number][]; c: string; w?: number; trace?: boolean };
 
 export type Params = Record<string, number>;
 export interface Param { key: string; label: string; min: number; max: number; value: number; step: number }
@@ -63,7 +66,7 @@ export const fmt = (n: number, digits = 4) =>
   Number.isFinite(n) ? String(Number(n.toPrecision(digits))) : "—";
 
 export const curve = (f: (x: number) => number, from: number, to: number, c: string = C.blue, n = 600): Shape => ({
-  k: "line", c,
+  k: "line", c, f,
   pts: Array.from({ length: n + 1 }, (_, i): Pt => {
     const x = from + ((to - from) * i) / n;
     return [x, f(x)];

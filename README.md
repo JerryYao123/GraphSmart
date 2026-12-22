@@ -21,6 +21,10 @@ Requires Node.js 24 or later.
 - `apps/web`: Next.js website
 - `packages/math-engine`, `physics-engine`, `data-engine`: shared calculations
 
+## Plotter and calculator
+
+Equations are typed into [MathLive](https://mathlive.io) fields, so they look the way they are written on paper. `packages/math-engine/src/latex.ts` turns that into something that can be calculated and back again, `features.ts` finds the intercepts, peaks and crossings the cursor sticks to, and `calculator.ts` does the calculator's sums in degrees or radians and finds exact forms such as √3/2. `apps/web/app/stage.tsx` draws every graph on the site and handles dragging, stretching and tracing.
+
 ## Install as an app
 
 The site is an installable web app: `apps/web/app/manifest.ts` describes it and `apps/web/app/sw.js/route.ts` generates the service worker that keeps a copy on the device, so it opens without a connection. Each build replaces the previous copy. The service worker is not registered by `npm run dev`.

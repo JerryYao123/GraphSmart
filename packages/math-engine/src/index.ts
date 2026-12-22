@@ -56,7 +56,11 @@ export function contour(f: Field, v: View, n = 140, level = 0): [number, number,
   return out;
 }
 
+/** The nth root of a number, real wherever one exists: the cube root of -8 is -2. */
+export const realRoot = (a: number, n = 2) => (a < 0 ? (n % 2 ? -((-a) ** (1 / n)) : NaN) : a ** (1 / n));
+
 const known = new Set(["x", "y", "r", "theta", "pi", "e", "i"]);
+const sliderName = /^([a-z]|alpha|beta|gamma|delta|omega|lambda|mu)(_\w+)?$/i;
 
 /** Letters in an equation that should become sliders, such as a in "y = a*x". */
 export function sliderNames(input: string): string[] {
@@ -66,7 +70,7 @@ export function sliderNames(input: string): string[] {
       parse(side).traverse((node, path, parent) => {
         const symbol = node as { isSymbolNode?: boolean; name?: string };
         const isCall = (parent as { isFunctionNode?: boolean } | null)?.isFunctionNode && path === "fn";
-        if (symbol.isSymbolNode && !isCall && /^[a-z]$/i.test(symbol.name!) && !known.has(symbol.name!)) names.add(symbol.name!);
+        if (symbol.isSymbolNode && !isCall && sliderName.test(symbol.name!) && !known.has(symbol.name!)) names.add(symbol.name!);
       });
     } catch { /* the plotter reports the error */ }
   }
@@ -79,9 +83,17 @@ export function relation(input: string, params: Record<string, number> = {}) {
   if (!text) throw new Error("Enter an equation");
   const evaluator = (source: string) => {
     const code = compile(source);
+    let works = false;
     return (scope: Record<string, number>) => {
-      const value = code.evaluate({ ...params, ...scope });
-      return typeof value === "number" ? value : NaN;
+      try {
+        const value = code.evaluate({ nthRoot: realRoot, ...params, ...scope });
+        works = true;
+        return typeof value === "number" ? value : NaN;
+      } catch (e) {
+        // Once it has worked, a failure only means this point is outside the domain
+        if (works) return NaN;
+        throw new Error((e as Error).message.replace(/^Undefined (symbol|function) (\w+)$/, "“$2” isn’t something I know"));
+      }
     };
   };
 
@@ -108,6 +120,13 @@ export function relation(input: string, params: Record<string, number> = {}) {
   const edge: Field = (x, y) => l({ x, y }) - r({ x, y });
   edge(1, 1);
   return op === "=" ? { kind: "implicit" as const, edge } : { kind: "region" as const, test: (x: number, y: number) => compare(edge(x, y), op), edge };
+}
+
+/** What a row such as "3a + 1" comes to. Null for anything with x, y or an equals sign, which is drawn instead. */
+export function constant(input: string, params: Record<string, number> = {}): number | null {
+  if (!input.trim() || /[=<>]|\b(x|y|r|theta)\b/.test(input)) return null;
+  const value = compile(input).evaluate({ nthRoot: realRoot, ...params });
+  return typeof value === "number" ? value : NaN;
 }
 
 /** For equations that come from a link or an AI answer: true only if it is plain maths that can be drawn as it stands. */

@@ -2,14 +2,16 @@
 import { useEffect, useState } from "react";
 import { mathPresets } from "@graphsmart/math-engine/catalog";
 import { physicsPresets } from "@graphsmart/physics-engine/catalog";
+import { angleLabel, exactTrig } from "@graphsmart/math-engine/trig";
 import type { Preset, View } from "@graphsmart/shared";
 import Explorer from "./explorer";
 import Plotter from "./plotter";
 import DataTool from "./data-tool";
+import TrigTool from "./trig-tool";
 import Stage from "./stage";
 
 const libraries: Record<string, Preset[]> = { math: mathPresets, physics: physicsPresets };
-const sections = [["math", "Math"], ["physics", "Physics"], ["plot", "Plotter"], ["data", "Data"]] as const;
+const sections = [["math", "Math"], ["physics", "Physics"], ["trig", "Speed Trig"], ["plot", "Plotter"], ["data", "Data"]] as const;
 const total = mathPresets.length + physicsPresets.length;
 const featured = ["math/unit-circle", "physics/drag-projectile", "math/riemann", "physics/incline", "math/fourier", "physics/orbit"]
   .map((path) => ({ path, preset: libraries[path.split("/")[0]].find((p) => p.id === path.split("/")[1])! }));
@@ -45,6 +47,38 @@ function Lead() {
         {mouse && <span>Drag to turn</span>}
       </figcaption>
     </figure>
+  );
+}
+
+const samples = [["cot", 240], ["sec", 150], ["sin", 315], ["tan", 120], ["csc", 210], ["cos", 135]] as const;
+
+/** Front-page feature for Speed Trig, cycling through sample questions. */
+function TrigFeature() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setI((n) => (n + 1) % samples.length), 3400);
+    return () => clearInterval(timer);
+  }, []);
+  const [fn, degrees] = samples[i];
+
+  return (
+    <a href="#trig" className="bleed group grid items-center gap-8 bg-ink py-10 text-white lg:grid-cols-[5fr_6fr] lg:py-14">
+      <div>
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em]"><span className="bg-white px-1.5 py-0.5 text-ink">Important for Precalculus class</span></p>
+        <h2 className="mt-4 font-serif text-5xl tracking-tight sm:text-6xl">Speed Trig</h2>
+        <p className="mt-3 max-w-md font-serif text-xl leading-snug text-white/70">
+          Every unit-circle value, until it is automatic. Type the exact answer, race a 60-second clock, and see each one drawn on the circle.
+        </p>
+        <p className="mt-7 inline-block border border-white px-5 py-2.5 text-sm font-medium transition-colors group-hover:bg-white group-hover:text-ink">Start drilling →</p>
+      </div>
+      <div className="border border-white/25 px-6 py-9 text-center sm:py-12">
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">Can you beat the reveal?</p>
+        <p key={i} className="mt-4 font-serif text-5xl tracking-tight sm:text-6xl">
+          <span className="rise block">{fn}({angleLabel(degrees, "rad")})</span>
+          <span className="reveal mt-2 block text-white/60">= <span className="text-white">{exactTrig(fn, degrees).text}</span></span>
+        </p>
+      </div>
+    </a>
   );
 }
 
@@ -96,7 +130,7 @@ export default function Home() {
         </div>
         <div className="bleed flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 border-b-[3px] border-double border-ink py-4">
           <a href="#" className="font-serif text-3xl font-semibold tracking-tight">Graph<em className="font-normal">Smart</em></a>
-          <nav className="flex gap-5 text-sm sm:gap-7">
+          <nav className="flex flex-wrap gap-x-5 gap-y-1 text-sm sm:gap-x-7">
             {sections.map(([key, label]) => (
               <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
                 className={`border-b pb-0.5 transition-colors ${section === key ? "border-ink font-semibold" : "border-transparent text-mute hover:text-ink"}`}>
@@ -147,7 +181,7 @@ export default function Home() {
               </nav>
             </div>
           </div>
-        ) : section === "plot" ? <Plotter /> : section === "data" ? <DataTool /> : (
+        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter /> : section === "data" ? <DataTool /> : (
           <div className="rise">
             <section className="bleed grid items-center gap-10 border-b border-rule py-10 lg:grid-cols-[5fr_6fr] lg:py-16">
               <div>
@@ -165,6 +199,8 @@ export default function Home() {
               </div>
               <Lead />
             </section>
+
+            <TrigFeature />
 
             <section className="bleed border-b border-rule px-0! sm:px-0!">
               <div className="grid gap-px bg-rule sm:grid-cols-2 lg:grid-cols-4">

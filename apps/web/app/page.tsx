@@ -18,6 +18,7 @@ const Scan = dynamic(() => import("./scan"), { ssr: false });
 const Plotter = dynamic(() => import("./plotter"), { ssr: false });
 const Robotics = dynamic(() => import("./robotics"), { ssr: false });
 const Stocks = dynamic(() => import("./stocks"), { ssr: false });
+const Imposter = dynamic(() => import("./imposter"), { ssr: false });
 const Calculator = dynamic(() => import("./calculator"), { ssr: false });
 
 const libraries: Record<string, Preset[]> = { math: mathPresets, physics: physicsPresets };
@@ -275,7 +276,7 @@ export default function Home() {
               </nav>
             </div>
           </div>
-        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "calc" ? <Calculator /> : section === "stocks" ? <Stocks /> : section === "robotics" ? <Robotics tab={id} /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
+        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "calc" ? <Calculator /> : section === "imposter" ? <Imposter code={id} /> : section === "stocks" ? <Stocks /> : section === "robotics" ? <Robotics tab={id} /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
           <div className="rise space-y-4 pb-10">
             <section className="px-1 py-10 text-center sm:py-14">
               <h1 className="text-balance text-4xl font-semibold tracking-tight text-brand sm:text-5xl">What are we graphing today?</h1>

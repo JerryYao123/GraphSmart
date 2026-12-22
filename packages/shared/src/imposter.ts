@@ -1,0 +1,232 @@
+import { categories, secrets, type Secret } from "./imposter-words.ts";
+
+/** The rules of Imposter. The host's device keeps the Game; everyone, the host included, is shown only their own View of it. */
+export type Phase = "lobby" | "reveal" | "clue" | "vote" | "result" | "over";
+export interface Settings { rounds: number; imposters: number; category: string; seconds: number; aloud: boolean }
+export interface Player { id: string; name: string; look: number; points: number; away: boolean; playing: boolean; out: boolean; gone: boolean }
+/** `text` is empty for a clue said out loud, and null for a missed turn. */
+export interface Clue { by: string; round: number; text: string | null }
+export interface Verdict { votes: Record<string, string>; out: string | null; caught: boolean }
+
+export interface Game {
+  phase: Phase; host: string; players: Player[]; settings: Settings;
+  secret: Secret | null; imposters: string[]; order: string[]; queue: string[]; round: number; deadline: number | null;
+  clues: Clue[]; ready: string[]; votes: Record<string, string>; verdict: Verdict | null; winner: "group" | "imposters" | null; used: string[];
+}
+
+export type Action =
+  | { type: "join"; name: string; look: number }
+  | { type: "settings"; settings: Partial<Settings> }
+  | { type: "start" } | { type: "ready" } | { type: "clue"; text: string } | { type: "vote"; for: string }
+  | { type: "skip" } | { type: "close" } | { type: "next" } | { type: "lobby" }
+  | { type: "remove"; id: string } | { type: "away"; id: string; away: boolean };
+
+export const looks = 48, colours = 12, fewest = 3, most = 12, longestClue = 40;
+export const mostImposters = (players: number) => Math.max(1, Math.floor((players - 1) / 2));
+
+const tidy = (text: unknown, length: number) => String(text ?? "").replace(/[\p{C}\s]+/gu, " ").trim().slice(0, length).trim();
+const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[^\p{L}\p{N}]/gu, "");
+// Short words have to match whole ones, or Pi would rule out "spinning"
+const givesAway = (text: string, word: string) => (plain(word).length > 4 ? plain(text).includes(plain(word)) : text.split(/[^\p{L}\p{N}]+/u).some((w) => plain(w).replace(/s$/, "") === plain(word).replace(/s$/, "")));
+const within = (n: unknown, low: number, high: number, otherwise: number) => (Number.isInteger(n) ? Math.min(high, Math.max(low, n as number)) : otherwise);
+
+export function newGame(host: string, name: string, look: number): Game {
+  const empty: Game = {
+    phase: "lobby", host, players: [], settings: { rounds: 2, imposters: 1, category: "", seconds: 45, aloud: false },
+    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, used: [],
+  };
+  return act(empty, host, { type: "join", name, look });
+}
+
+const playing = (g: Game) => g.players.filter((p) => p.playing && !p.out);
+const alive = (g: Game, id: string) => playing(g).some((p) => p.id === id);
+
+function shuffle<T>(list: T[], random: () => number): T[] {
+  const all = [...list];
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return all;
+}
+
+const clock = (g: Game, now: number) => { g.deadline = g.settings.seconds ? now + g.settings.seconds * 1000 : null; };
+
+function startRound(g: Game, now: number) {
+  g.phase = "clue";
+  g.round++;
+  // Someone different opens each round
+  const first = (g.round - 1) % g.order.length;
+  g.queue = [...g.order.slice(first), ...g.order.slice(0, first)].filter((id) => alive(g, id));
+  clock(g, now);
+}
+
+function endTurn(g: Game, now: number) {
+  g.queue.shift();
+  if (g.queue.length) return clock(g, now);
+  if (g.round % g.settings.rounds) return startRound(g, now);
+  g.phase = "vote";
+  g.votes = {};
+  g.deadline = null;
+}
+
+function count(g: Game) {
+  const tally = new Map<string, number>();
+  for (const id of Object.values(g.votes)) tally.set(id, (tally.get(id) ?? 0) + 1);
+  const top = Math.max(0, ...tally.values()), leaders = [...tally].filter(([, n]) => n === top);
+  const out = leaders.length === 1 ? leaders[0][0] : null;
+  g.verdict = { votes: g.votes, out, caught: out !== null && g.imposters.includes(out) };
+  if (out) g.players.find((p) => p.id === out)!.out = true;
+  g.phase = "result";
+}
+
+/** Ends the game if a side has won. Imposters win once they are at least half of those left. */
+function finish(g: Game): boolean {
+  const left = playing(g), bad = left.filter((p) => g.imposters.includes(p.id)).length;
+  if (bad && bad < left.length - bad) return false;
+  g.winner = bad ? "imposters" : "group";
+  g.phase = "over";
+  g.deadline = null;
+  for (const p of g.players) if (p.playing && !p.gone && g.imposters.includes(p.id) === (bad > 0)) p.points += bad ? 2 : 1;
+  return true;
+}
+
+/** Moves on once nobody present is being waited for. */
+function settle(g: Game, now: number) {
+  const here = playing(g).filter((p) => !p.away);
+  if (!here.length) return;
+  if (g.phase === "reveal" && here.every((p) => g.ready.includes(p.id))) startRound(g, now);
+  else if (g.phase === "vote" && here.every((p) => g.votes[p.id])) count(g);
+}
+
+/** The game after someone does something. Throws, with a reason they can be shown, if they may not. */
+export function act(old: Game, by: string, action: Action, now = Date.now(), random: () => number = Math.random): Game {
+  const g = structuredClone(old), me = g.players.find((p) => p.id === by);
+  if (action.type !== "join" && !me) throw new Error("You aren’t in this game.");
+  if (["settings", "start", "skip", "close", "next", "lobby", "remove", "away"].includes(action.type) && by !== g.host) throw new Error("Only the host can do that.");
+
+  switch (action.type) {
+    case "join": {
+      const base = tidy(action.name, 14) || "Player", others = g.players.filter((p) => p.id !== by && !p.gone);
+      if (!me && others.length >= most) throw new Error("This game is full.");
+      let name = base, look = within(action.look, 0, looks - 1, 0);
+      for (let n = 2; others.some((p) => plain(p.name) === plain(name)); n++) name = `${base} ${n}`;
+      while (others.some((p) => p.look % colours === look % colours)) look = (look + 1) % looks;
+      if (me) Object.assign(me, { name, look, away: false });
+      else g.players.push({ id: by, name, look, points: 0, away: false, playing: false, out: false, gone: false });
+      break;
+    }
+    case "settings": {
+      if (g.phase !== "lobby") throw new Error("Settings can change between games.");
+      const s = action.settings;
+      g.settings = {
+        rounds: within(s.rounds, 1, 5, g.settings.rounds), imposters: within(s.imposters, 1, 5, g.settings.imposters),
+        seconds: [0, 30, 45, 60, 90].includes(s.seconds as number) ? s.seconds! : g.settings.seconds,
+        category: s.category === "" || categories.includes(s.category as string) ? s.category! : g.settings.category,
+        aloud: typeof s.aloud === "boolean" ? s.aloud : g.settings.aloud,
+      };
+      break;
+    }
+    case "start": {
+      if (g.phase !== "lobby" && g.phase !== "over") throw new Error("A game is already going.");
+      g.players = g.players.filter((p) => !p.gone).map((p) => ({ ...p, playing: !p.away, out: false }));
+      const ids = playing(g).map((p) => p.id);
+      if (ids.length < fewest) throw new Error(`You need at least ${fewest} players.`);
+      const pool = secrets.filter((s) => !g.settings.category || s.category === g.settings.category), fresh = pool.filter((s) => !g.used.includes(s.word));
+      if (!fresh.length) g.used = [];
+      const from = fresh.length ? fresh : pool;
+      g.secret = from[Math.floor(random() * from.length)];
+      g.used.push(g.secret.word);
+      g.imposters = shuffle(ids, random).slice(0, Math.min(g.settings.imposters, mostImposters(ids.length)));
+      g.order = shuffle(ids, random);
+      Object.assign(g, { phase: "reveal", round: 0, queue: [], clues: [], ready: [], votes: {}, verdict: null, winner: null, deadline: null });
+      break;
+    }
+    case "ready":
+      if (g.phase === "reveal" && alive(g, by) && !g.ready.includes(by)) g.ready.push(by);
+      settle(g, now);
+      break;
+    case "clue": {
+      if (g.phase !== "clue" || g.queue[0] !== by) throw new Error("It isn’t your turn.");
+      const text = g.settings.aloud ? "" : tidy(action.text, longestClue);
+      if (!g.settings.aloud) {
+        if (!plain(text)) throw new Error("Type a clue first.");
+        // An imposter who types the word isn't told, because the warning would give it away
+        if (!g.imposters.includes(by) && givesAway(text, g.secret!.word)) throw new Error("That gives away the secret word. Be sneakier.");
+        if (g.clues.some((c) => c.text && plain(c.text) === plain(text))) throw new Error("Someone already used that clue.");
+      }
+      g.clues.push({ by, round: g.round, text });
+      endTurn(g, now);
+      break;
+    }
+    case "skip":
+      if (g.phase === "reveal") startRound(g, now);
+      else if (g.phase === "clue") {
+        g.clues.push({ by: g.queue[0], round: g.round, text: null });
+        endTurn(g, now);
+      }
+      break;
+    case "vote":
+      if (g.phase !== "vote" || !alive(g, by)) throw new Error("You can’t vote right now.");
+      if (action.for === by || !alive(g, action.for)) throw new Error("Pick someone else.");
+      if (g.votes[by]) throw new Error("You’ve already voted.");
+      g.votes[by] = action.for;
+      settle(g, now);
+      break;
+    case "close":
+      if (g.phase === "vote") count(g);
+      break;
+    case "next":
+      if (g.phase === "result" && !finish(g)) startRound(g, now);
+      break;
+    case "lobby":
+      g.players = g.players.filter((p) => !p.gone).map((p) => ({ ...p, playing: false, out: false }));
+      Object.assign(g, { phase: "lobby", secret: null, imposters: [], queue: [], clues: [], votes: {}, verdict: null, winner: null, deadline: null });
+      break;
+    case "away": {
+      const p = g.players.find((q) => q.id === action.id);
+      if (p) p.away = action.away;
+      settle(g, now);
+      break;
+    }
+    case "remove": {
+      const p = g.players.find((q) => q.id === action.id);
+      if (!p || p.id === g.host) break;
+      if (!p.playing || g.phase === "lobby") {
+        g.players = g.players.filter((q) => q !== p);
+        break;
+      }
+      const speaking = g.queue[0] === p.id;
+      Object.assign(p, { gone: true, out: true, away: true });
+      if (g.phase === "result" || g.phase === "over" || finish(g)) break;
+      delete g.votes[p.id];
+      for (const [voter, id] of Object.entries(g.votes)) if (id === p.id) delete g.votes[voter];
+      if (g.phase === "clue") {
+        if (speaking) endTurn(g, now);
+        else g.queue = g.queue.filter((id) => id !== p.id);
+      }
+      settle(g, now);
+    }
+  }
+  return g;
+}
+
+export interface View {
+  phase: Phase; you: string; host: string; settings: Settings; players: (Omit<Player, "gone"> & { done: boolean })[];
+  /** Null for someone watching. */
+  role: "group" | "imposter" | null; word: string | null; hint: string | null; imposterCount: number;
+  round: number; turn: string | null; left: number | null; clues: Clue[]; verdict: Verdict | null; winner: Game["winner"]; imposters: string[] | null;
+}
+
+/** Everything one player may know, and nothing else. This is all that is ever sent to their device. */
+export function view(g: Game, you: string, now = Date.now()): View {
+  const over = g.phase === "over", me = g.players.find((p) => p.id === you);
+  const role = g.secret && me?.playing ? (g.imposters.includes(you) ? "imposter" : "group") : null;
+  return {
+    phase: g.phase, you, host: g.host, settings: g.settings,
+    players: g.players.filter((p) => !p.gone || p.playing).map(({ gone: _, ...p }) => ({ ...p, done: g.phase === "reveal" ? g.ready.includes(p.id) : g.phase === "vote" && p.id in g.votes })),
+    role, word: over || role === "group" ? g.secret!.word : null, hint: over || role === "imposter" ? g.secret!.hint : null, imposterCount: g.imposters.length,
+    round: g.round, turn: g.phase === "clue" ? g.queue[0] ?? null : null, left: g.deadline === null ? null : Math.max(0, g.deadline - now),
+    clues: g.clues, verdict: g.phase === "result" ? g.verdict : null, winner: g.winner, imposters: over ? g.imposters : null,
+  };
+}

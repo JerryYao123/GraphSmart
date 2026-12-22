@@ -41,6 +41,14 @@ The homework scanner (`#scan`) and the Companion call Anthropic's API straight f
 
 For a new season, change `season` in `packages/shared/src/vex.ts`. GitHub pauses scheduled workflows after 60 days without a commit.
 
+## Imposter
+
+Typing `imposter` in the search panel opens a hidden party game (`#imposter`). One player hosts and gets a 4-letter code, and `#imposter/CODE` joins directly.
+
+- `packages/shared/src/imposter.ts` holds the rules. The host's device keeps the whole game, and each player is sent only what `view()` allows, so an imposter's device never receives the word. A host who digs into their own browser could still find it.
+- `apps/web/app/imposter-room.ts` passes messages through three free public MQTT relays (shiftr.io, EMQX and HiveMQ) over secure WebSockets, encrypted separately for each player with `packages/shared/src/secure.ts`. The relays promise no uptime, so the game uses whichever answers. The game ends if the host leaves, but survives a reload.
+- Words and hints are in `imposter-words.ts`.
+
 ## Private stocks section
 
 `#stocks` is a practice-investing area with real prices and pretend money. It opens with a shared code.

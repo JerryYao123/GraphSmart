@@ -26,6 +26,16 @@ export default function Search({ open, onClose, entries, start }: { open: boolea
     list.current?.children[active]?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
+  function type(text: string) {
+    // A hidden game that opens as soon as its name is typed
+    if (/^\s*impost[eo]r\s*$/i.test(text)) {
+      location.hash = "imposter";
+      return onClose();
+    }
+    setQuery(text);
+    setActive(0);
+  }
+
   function key(e: React.KeyboardEvent) {
     const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
     if (step && found.length) {
@@ -43,7 +53,7 @@ export default function Search({ open, onClose, entries, start }: { open: boolea
       className="mx-auto mt-[10vh] w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-2xl border border-rule bg-surface p-0 text-ink shadow-2xl">
       <div className="flex items-center gap-3 border-b border-rule px-4">
         <Icon name="search" className="h-5 w-5 text-mute" />
-        <input autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={key} placeholder="Search topics, tools and formulas"
+        <input autoFocus value={query} onChange={(e) => type(e.target.value)} onKeyDown={key} placeholder="Search topics, tools and formulas"
           role="combobox" aria-expanded aria-controls="search-results" aria-activedescendant={found[active] && `result-${active}`} aria-label="Search"
           autoComplete="off" spellCheck={false} className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-neutral-500" />
         <button onClick={onClose} className="px-2 py-1 text-xs text-mute">Esc</button>

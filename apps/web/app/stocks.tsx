@@ -40,11 +40,12 @@ function newYork() {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, open: !/Sat|Sun/.test(parts.weekday) && minutes >= 570 && minutes < 960 };
 }
 
+const digits = 6;
+
 function Gate({ onOpen }: { onOpen: (club: Club) => void }) {
   const [sealed, setSealed] = useState<Sealed | null | undefined>();
   const [code, setCode] = useState("");
   const [problem, setProblem] = useState("");
-  const [busy, setBusy] = useState(true);
 
   useEffect(() => {
     let current = true;
@@ -61,38 +62,62 @@ function Gate({ onOpen }: { onOpen: (club: Club) => void }) {
       } catch {
         if (current) setProblem("This page couldn’t be loaded. Check your connection and reload.");
       }
-      if (current) setBusy(false);
     })();
     return () => { current = false; };
   }, [onOpen]);
 
-  async function enter(e: React.FormEvent) {
-    e.preventDefault();
-    if (!sealed) return;
-    setBusy(true);
-    setProblem("");
-    const club = await unseal<Club>(sealed, code);
-    if (club) {
-      remember(slots.code, code, () => sessionStorage);
-      return onOpen(club);
-    }
-    setProblem("That code doesn’t work.");
-    setBusy(false);
-  }
+  // The last digit submits the code
+  useEffect(() => {
+    if (!sealed || code.length < digits) return;
+    let current = true;
+    unseal<Club>(sealed, code).then((club) => {
+      if (!current) return;
+      if (club) {
+        remember(slots.code, code, () => sessionStorage);
+        return onOpen(club);
+      }
+      setProblem("Wrong code. Try again.");
+      setCode("");
+    });
+    return () => { current = false; };
+  }, [sealed, code, onOpen]);
 
+  const press = useCallback((key: string) => {
+    setProblem("");
+    setCode((old) => (key === "back" ? (old.length < digits ? old.slice(0, -1) : old) : (old + key).slice(0, digits)));
+  }, []);
+
+  useEffect(() => {
+    if (!sealed) return;
+    const type = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement).closest?.("input, textarea, dialog, [role=dialog]")) return;
+      if (/^\d$/.test(e.key)) press(e.key);
+      else if (e.key === "Backspace") press("back");
+    };
+    addEventListener("keydown", type);
+    return () => removeEventListener("keydown", type);
+  }, [sealed, press]);
+
+  const round = "grid h-[72px] w-[72px] place-items-center justify-self-center rounded-full p-0 text-2xl font-medium";
   return (
-    <form onSubmit={enter} className="card rise mx-auto my-16 max-w-md p-7 text-center">
-      <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-tint text-brand"><Icon name="lock" className="h-7 w-7" /></span>
-      <h1 className="mt-4 text-2xl font-semibold tracking-tight">Members only</h1>
+    <section className="card rise mx-auto my-5 max-w-sm p-6 text-center sm:my-12 sm:p-7">
+      <span className="mx-auto mb-4 hidden h-14 w-14 place-items-center rounded-2xl bg-tint text-brand sm:grid"><Icon name="lock" className="h-7 w-7" /></span>
+      <h1 className="text-2xl font-semibold tracking-tight">Members only</h1>
       {sealed === null ? <p className="mt-2 text-mute">This section isn’t open yet. Its owner has to set a code first.</p> : (
         <>
-          <p className="mt-2 text-mute">Enter the code you were given.</p>
-          <input type="password" className="field mt-5 text-center" value={code} onChange={(e) => { setCode(e.target.value); setProblem(""); }} aria-label="Code" autoComplete="off" />
-          <button className="primary mt-3 w-full py-2.5 text-base disabled:opacity-40" disabled={busy || !code.trim()}>{busy && code ? "Checking…" : "Open"}</button>
+          <p role="status" className={`mt-2 min-h-6 ${problem ? "text-red-700 dark:text-red-400" : "text-mute"}`}>{problem || (code.length === digits ? "Checking…" : "Enter the code")}</p>
+          <div role="img" aria-label={`${code.length} of ${digits} digits entered`} className="mt-4 flex justify-center gap-3.5">
+            {Array.from({ length: digits }, (_, i) => <span key={i} className={`h-3.5 w-3.5 rounded-full border-2 transition-colors ${i < code.length ? "border-brand bg-brand" : "border-neutral-400"}`} />)}
+          </div>
+          <div className="mx-auto mt-6 grid max-w-[17rem] touch-manipulation select-none grid-cols-3 gap-3">
+            {[..."123456789"].map((n) => <button key={n} type="button" className={round} onClick={() => press(n)}>{n}</button>)}
+            <span />
+            <button type="button" className={round} onClick={() => press("0")}>0</button>
+            <button type="button" aria-label="Delete" className={`${round} border-transparent bg-transparent text-mute shadow-none`} onClick={() => press("back")}><Icon name="erase" className="h-6 w-6" /></button>
+          </div>
         </>
       )}
-      {problem && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-400">{problem}</p>}
-    </form>
+    </section>
   );
 }
 

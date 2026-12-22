@@ -45,8 +45,8 @@ For a new season, change `season` in `packages/shared/src/vex.ts`. GitHub pauses
 
 `#stocks` is a practice-investing area with real prices and pretend money. It opens with a shared code.
 
-- On GitHub, under Settings > Secrets and variables > Actions, save `STOCKS_CODE` (12 characters or more; a few random words is best). `STOCKS_NOTES` (text shown to members) and `STOCKS_WATCHLIST` (such as `AAPL, MSFT`) are optional. Then run the deploy workflow. Changing the code locks out everyone who has only the old one.
-- `scripts/stocks-lock.mjs` encrypts the notes and watchlist with the code. This source code is public, so the code protects those two things, not the existence or workings of the section.
+- The lock is `apps/web/public/stocks/lock.json`: the group's notes and watchlist, encrypted with a 6-digit code. To change it, save `STOCKS_CODE` (6 digits) on GitHub under Settings > Secrets and variables > Actions, with `STOCKS_NOTES` and `STOCKS_WATCHLIST` (such as `AAPL, MSFT`) if wanted, and run the deploy workflow.
+- Six digits keep out casual visitors only. The lock file and this source code are public, and a computer can try every 6-digit code, so don't put anything truly secret in the notes.
 - Prices come from Twelve Data with each member's own free key, kept in their browser. Its free licence doesn't cover showing one key's data to other people, so don't put a shared key in the site.
 - Practice accounts live in each browser. A stock split isn't applied to shares already bought.
 

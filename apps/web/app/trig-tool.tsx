@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   angleLabel, checkTrigAnswer, exactTrig, trigFns, trigQuestion, trigReason, unitCircleAngles,
   type AngleUnit, type TrigQuestion,
@@ -10,6 +11,10 @@ import Stage from "./stage";
 const view: View = { xMin: -1.6, xMax: 1.6, yMin: -1.6, yMax: 1.6 };
 const sprintMs = 60_000;
 const bestKey = "graphsmart.trig.best";
+// Typing this in the answer bar opens the Companion. It is a hidden shortcut, not a lock: anyone can read it here.
+const companionCode = "20850";
+// Fetched only when the code is typed, so nobody else loads it
+const Companion = dynamic(() => import("./companion"), { ssr: false });
 
 interface Settings { six: boolean; unit: AngleUnit | "both"; wide: boolean }
 interface Result { q: TrigQuestion; given: string; ok: boolean }
@@ -51,6 +56,8 @@ export default function TrigTool() {
   const [left, setLeft] = useState(sprintMs);
   const [done, setDone] = useState<{ results: Result[]; record: boolean } | null>(null);
   const [best, setBest] = useState<Record<string, number>>({});
+  const [companion, setCompanion] = useState<"closed" | "open" | null>(null);
+  const closeCompanion = useCallback(() => setCompanion("closed"), []);
   const input = useRef<HTMLInputElement>(null);
 
   const key = `${settings.six}-${settings.unit}-${settings.wide}`;
@@ -179,7 +186,13 @@ export default function TrigTool() {
                   <span className="pb-1 font-serif text-4xl text-mute">=</span>
                   <input ref={input} value={answer} aria-label={`Exact value of ${ask(question)}`} enterKeyHint="go"
                     autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false}
-                    onChange={(e) => { setAnswer(pretty(e.target.value)); setNote(""); }}
+                    onChange={(e) => {
+                      setNote("");
+                      if (e.target.value !== companionCode) return setAnswer(pretty(e.target.value));
+                      setAnswer("");
+                      setEnd(null);
+                      setCompanion("open");
+                    }}
                     className="w-full min-w-0 border-b-2 border-ink bg-transparent pb-1 text-center font-serif text-4xl outline-none focus-visible:outline-none" />
                   <button className="primary h-11 px-5">Enter</button>
                 </div>
@@ -268,6 +281,7 @@ export default function TrigTool() {
           </tbody>
         </table>
       </section>
+      {companion && <Companion open={companion === "open"} onClose={closeCompanion} />}
     </article>
   );
 }

@@ -62,3 +62,13 @@ test("questions", () => {
   const easy = trigQuestion({ fns: ["sin"], unit: "deg", wide: false });
   assert.ok(easy.fn === "sin" && easy.unit === "deg" && easy.degrees >= 0 && easy.degrees < 360);
 });
+
+test("finding trig questions in a sentence", async () => {
+  const { trigFacts } = await import("../packages/math-engine/src/trig.ts");
+  assert.deepEqual(trigFacts("Why is cot(4pi/3) what it is?"), ["cot(4π/3) = √3/3"]);
+  assert.deepEqual(trigFacts("what's sin 30° and COS(π)"), ["sin(30°) = 1/2", "cos(π) = −1"]);
+  assert.deepEqual(trigFacts("tan(-π/2) and sec(150 degrees)"), ["tan(−π/2) = undefined", "sec(150°) = −2√3/3"]);
+  assert.deepEqual(trigFacts("sin(2π) + sin(0)"), ["sin(2π) = 0", "sin(0) = 0"]);
+  // Not unit-circle angles, or not angles at all
+  for (const text of ["sin(x)", "sin(30)", "cos(π/5)", "arcsin(1/2)", "the cosine of pi", "cos 2x", "sin(π/12)"]) assert.deepEqual(trigFacts(text), [], text);
+});

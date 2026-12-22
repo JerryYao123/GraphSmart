@@ -21,6 +21,10 @@ Requires Node.js 24 or later.
 - `apps/web`: Next.js website
 - `packages/math-engine`, `physics-engine`, `data-engine`: shared calculations
 
+## The Companion
+
+Typing `20850` into the Speed Trig answer bar opens an AI companion. It runs a small open model (Qwen3.5-2B, about 1.1 GB, downloaded once from Hugging Face) in the browser with WebGPU, so there is no server and no API key, and questions never leave the device. Unit-circle values in its answers come from `packages/math-engine`, not from the model. It needs a browser with WebGPU.
+
 ## Not built yet
 
-Accounts, sync between devices, AI tutor, backend and the iOS/Android apps.
+Accounts, sync between devices, a server-backed AI tutor, backend and the iOS/Android apps.

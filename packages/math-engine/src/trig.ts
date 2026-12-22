@@ -89,3 +89,24 @@ export function trigReason(q: TrigQuestion): string {
   }[q.fn];
   return `The point at ${angleLabel(q.degrees, q.unit)} is (${exactTrig("cos", q.degrees).text}, ${exactTrig("sin", q.degrees).text}), and ${rule}.`;
 }
+
+/** Finds unit-circle questions such as "cot(4pi/3)" or "sin 30°" in a sentence. */
+export function trigMentions(text: string): TrigQuestion[] {
+  const pattern = /\b(sin|cos|tan|csc|sec|cot)\s*\(?\s*([-−])?\s*(\d+)?\s*(π|pi)?\s*(?:\/\s*(\d+))?\s*(°|deg)?/gi;
+  const found = new Map<string, TrigQuestion>();
+  for (const [, name, minus, top, pi, bottom, degree] of text.matchAll(pattern)) {
+    let degrees: number;
+    if (pi) degrees = (Number(top ?? 1) * 180) / Number(bottom ?? 1);
+    else if (degree && top && !bottom) degrees = Number(top);
+    else if (top === "0" && !bottom) degrees = 0;
+    else continue; // a bare number such as sin(30) would be radians, which is not a unit-circle angle
+    if (minus) degrees = -degrees;
+    if (!Number.isInteger(degrees) || (degrees % 30 && degrees % 45)) continue;
+    const fn = name.toLowerCase() as TrigFn, unit: AngleUnit = pi || !degree ? "rad" : "deg";
+    found.set(`${fn} ${degrees} ${unit}`, { fn, degrees, unit, answer: exactTrig(fn, degrees) });
+  }
+  return [...found.values()];
+}
+
+/** The same, written out: "cot(4π/3) = √3/3". */
+export const trigFacts = (text: string) => trigMentions(text).map((q) => `${q.fn}(${angleLabel(q.degrees, q.unit)}) = ${q.answer.text}`);

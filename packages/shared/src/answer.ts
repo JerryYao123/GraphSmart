@@ -1,5 +1,5 @@
 /** Turns the Markdown and LaTeX an AI model writes into plain blocks that any screen can draw. */
-export interface Inline { kind: "text" | "code" | "math"; text: string; bold?: boolean }
+export interface Inline { kind: "text" | "code" | "math" | "italic"; text: string; bold?: boolean }
 export type Block =
   | { kind: "paragraph"; lines: Inline[][] }
   | { kind: "heading"; parts: Inline[] }
@@ -7,8 +7,8 @@ export type Block =
   | { kind: "math"; tex: string }
   | { kind: "code"; text: string };
 
-// `code`, $math$ and the ** that switches bold on or off. A "$" only opens math when it hugs what follows, so "$5 and $10" stays as money.
-const inlinePattern = /(`[^`\n]+`)|(\$(?!\s)(?:\\.|[^$\\\n])+?(?<!\s)\$(?!\d))|(\*\*)/g;
+// `code`, $math$, the ** that switches bold on or off, and *italics*. A "$" only opens math when it hugs what follows, so "$5 and $10" stays as money.
+const inlinePattern = /(`[^`\n]+`)|(\$(?!\s)(?:\\.|[^$\\\n])+?(?<!\s)\$(?!\d))|(\*\*)|(\*(?![\s*])[^*\n]+?(?<![\s*])\*)/g;
 
 export function parseInline(text: string): Inline[] {
   const parts: Inline[] = [];
@@ -20,7 +20,8 @@ export function parseInline(text: string): Inline[] {
     push("text", text.slice(at, match.index));
     if (match[1]) push("code", match[1].slice(1, -1));
     else if (match[2]) push("math", match[2].slice(1, -1));
-    else bold = !bold;
+    else if (match[3]) bold = !bold;
+    else push("italic", match[4].slice(1, -1));
     at = match.index + match[0].length;
   }
   push("text", text.slice(at));

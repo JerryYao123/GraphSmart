@@ -7,6 +7,7 @@ test("inline maths, code and bold", () => {
     { kind: "text", text: "so " }, { kind: "math", text: "\\cot(\\theta) = \\frac{1}{2}" }, { kind: "text", text: " and " }, { kind: "code", text: "x" }, { kind: "text", text: " done" },
   ]);
   assert.deepEqual(parseInline("**Step 2: solve for $t$**"), [{ kind: "text", text: "Step 2: solve for ", bold: true }, { kind: "math", text: "t", bold: true }]);
+  assert.deepEqual(parseInline("wrote *Romeo and Juliet* and 2 * 3 * 4"), [{ kind: "text", text: "wrote " }, { kind: "italic", text: "Romeo and Juliet" }, { kind: "text", text: " and 2 * 3 * 4" }]);
   // Prices are not formulas
   assert.deepEqual(parseInline("It costs $5 and then $10 more"), [{ kind: "text", text: "It costs $5 and then $10 more" }]);
 });

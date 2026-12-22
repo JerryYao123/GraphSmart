@@ -40,7 +40,8 @@ function Parts({ parts }: { parts: Inline[] }) {
     // KaTeX escapes what it is given, so its output is safe to place as HTML
     const body = part.kind === "math" ? <span dangerouslySetInnerHTML={{ __html: tex(part.text, false) }} />
       : part.kind === "code" ? <code className="bg-wash px-1 font-mono text-[0.9em]">{part.text}</code>
-        : part.text;
+        : part.kind === "italic" ? <em>{part.text}</em>
+          : part.text;
     return part.bold ? <strong key={i}>{body}</strong> : <Fragment key={i}>{body}</Fragment>;
   });
 }

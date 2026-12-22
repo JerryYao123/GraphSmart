@@ -1,4 +1,13 @@
 @import "tailwindcss";
 
-input, textarea { @apply w-full rounded border border-slate-300 bg-white px-3 py-2 text-base; }
-button { @apply cursor-pointer rounded bg-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-300; }
+html { color-scheme: dark; }
+body { background: radial-gradient(60rem 40rem at 10% -10%, #1e3a8a55, transparent), radial-gradient(50rem 40rem at 100% 0%, #6d28d944, transparent), #070b17; min-height: 100vh; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur; }
+  .field { @apply w-full rounded-lg border border-white/10 bg-slate-950/60 px-3 py-2 text-base outline-none focus:border-sky-400; }
+}
+@layer base {
+  button { @apply cursor-pointer rounded-lg bg-white/10 px-3 py-2 text-sm font-medium transition hover:bg-white/20; }
+  input[type="range"] { @apply h-8 w-full accent-sky-400; }
+}

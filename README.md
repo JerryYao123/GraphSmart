@@ -1,6 +1,6 @@
 # GraphSmart
 
-Graphing calculator, projectile motion and data analysis in the browser.
+Interactive math graphs, physics simulations, a free-form plotter and data analysis in the browser.
 
 ## Run locally
 

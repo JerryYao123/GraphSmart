@@ -9,6 +9,9 @@ const icons = {
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
   star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.9-5.2 2.9 1-5.9L3.5 9.7l5.9-.8z",
   install: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14",
+  scan: "M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16",
+  sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4",
+  moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
   next: "M9 5l7 7-7 7",
 };
 export type IconName = keyof typeof icons;
@@ -33,10 +36,10 @@ export const Logo = ({ className = "h-8 w-8" }: { className?: string }) => (
 );
 
 const colours: Record<string, string> = {
-  "Elementary": "bg-amber-100 text-amber-800", "Middle school": "bg-green-100 text-green-800", "Algebra & trig": "bg-sky-100 text-sky-800",
-  "Pre-calculus": "bg-violet-100 text-violet-800", "Calculus": "bg-pink-100 text-pink-800", "Beyond calculus": "bg-orange-100 text-orange-800",
-  "Motion": "bg-sky-100 text-sky-800", "Forces & friction": "bg-orange-100 text-orange-800", "Energy & momentum": "bg-green-100 text-green-800",
-  "Oscillations & waves": "bg-violet-100 text-violet-800", "Light & electricity": "bg-amber-100 text-amber-800", "Matter & modern": "bg-pink-100 text-pink-800",
+  "Elementary": "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300", "Middle school": "bg-green-100 text-green-800 dark:bg-green-400/15 dark:text-green-300", "Algebra & trig": "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300",
+  "Pre-calculus": "bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300", "Calculus": "bg-pink-100 text-pink-800 dark:bg-pink-400/15 dark:text-pink-300", "Beyond calculus": "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300",
+  "Motion": "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300", "Forces & friction": "bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300", "Energy & momentum": "bg-green-100 text-green-800 dark:bg-green-400/15 dark:text-green-300",
+  "Oscillations & waves": "bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300", "Light & electricity": "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300", "Matter & modern": "bg-pink-100 text-pink-800 dark:bg-pink-400/15 dark:text-pink-300",
 };
 export const Chip = ({ group }: { group: string }) => <span className={`chip ${colours[group] ?? "bg-wash text-mute"}`}>{group}</span>;
 

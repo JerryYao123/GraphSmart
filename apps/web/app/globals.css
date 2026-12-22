@@ -1,27 +1,42 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --page: #ffffff; --surface: #ffffff; --raised: #ffffff; --wash: #f5f5f6; --rule: #e8e8ea; --track: #e4e4e7;
+  --ink: #0a0a0a; --mute: #636363; --brand: #6633ee; --tint: #f2edff;
+}
+[data-theme="dark"] {
+  --page: #0c0c0e; --surface: #151518; --raised: #36363e; --wash: #212126; --rule: #2b2b31; --track: #3a3a42;
+  --ink: #f4f4f5; --mute: #a1a1aa; --brand: #ab95ff; --tint: #271f45;
+}
+
 @theme inline {
   --font-sans: var(--font-geist), var(--font-inter), system-ui, sans-serif;
   --font-mono: var(--font-gm), ui-monospace, "SF Mono", Menlo, monospace;
-  --color-ink: #0a0a0a;
-  --color-mute: #636363;
-  --color-rule: #e8e8ea;
-  --color-wash: #f5f5f6;
-  --color-brand: #6633ee;
-  --color-tint: #f2edff;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-rule: var(--rule);
+  --color-wash: var(--wash);
+  --color-brand: var(--brand);
+  --color-tint: var(--tint);
 }
 
 html { color-scheme: light; }
-body { @apply bg-white font-sans text-ink antialiased; -webkit-tap-highlight-color: transparent; }
+html[data-theme="dark"] { color-scheme: dark; }
+body { @apply bg-page font-sans text-ink antialiased; -webkit-tap-highlight-color: transparent; }
 ::selection { background: #6633ee; color: #fff; }
 
 @layer base {
-  button { @apply cursor-pointer rounded-lg border border-rule bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-xs transition hover:bg-wash active:scale-[0.98]; }
+  button { @apply cursor-pointer rounded-lg border border-rule bg-surface px-3 py-1.5 text-sm font-medium text-ink shadow-xs transition hover:bg-wash active:scale-[0.98]; }
   :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 
-  input[type="range"] { --track: linear-gradient(to right, var(--color-brand) var(--fill, 0%), #e4e4e7 var(--fill, 0%)); appearance: none; -webkit-appearance: none; width: 100%; height: 30px; background: transparent; cursor: pointer; }
-  input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); }
-  input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
+  input[type="range"] { --bar: linear-gradient(to right, var(--brand) var(--fill, 0%), var(--track) var(--fill, 0%)); appearance: none; -webkit-appearance: none; width: 100%; height: 30px; background: transparent; cursor: pointer; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--bar); }
+  input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--bar); }
   input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 1px #0000001a, 0 1px 4px #0003; transition: transform 0.15s; }
   input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 0 0 1px #0000001a, 0 1px 4px #0003; transition: transform 0.15s; }
   input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
@@ -30,17 +45,17 @@ body { @apply bg-white font-sans text-ink antialiased; -webkit-tap-highlight-col
 @layer components {
   .label { @apply text-[13px] text-mute; }
   .kicker { @apply text-base font-medium; }
-  .card { @apply relative overflow-hidden rounded-xl border border-rule bg-white shadow-xs; }
+  .card { @apply relative overflow-hidden rounded-xl border border-rule bg-surface shadow-xs; }
   .chip { @apply inline-block whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-semibold; }
   /* 16px on phones, because iPhones zoom the page into anything smaller */
-  .field { @apply w-full rounded-lg border border-transparent bg-wash px-3 py-2 text-base outline-none transition placeholder:text-neutral-500 focus:border-brand focus:bg-white focus:ring-3 focus:ring-brand/15 sm:text-sm; }
-  .primary { @apply border-transparent bg-brand text-white hover:bg-[#5424d6]; }
+  .field { @apply w-full rounded-lg border border-transparent bg-wash px-3 py-2 text-base outline-none transition placeholder:text-neutral-500 focus:border-brand focus:bg-surface focus:ring-3 focus:ring-brand/15 sm:text-sm; }
+  .primary { @apply border-transparent bg-[#6633ee] text-white hover:bg-[#5424d6]; }
   .glow { background: radial-gradient(120% 130% at 100% 100%, #ff7a3d 0%, #d13fae 28%, #6633ee 62%, #4a1fd0 100%); }
 
   /* A row of choices where the chosen one sits on a raised plate */
   .segments { @apply flex gap-1 overflow-x-auto rounded-lg bg-wash p-1; scrollbar-width: none; }
   .segments > button { @apply shrink-0 rounded-md border-0 bg-transparent px-3 text-mute shadow-none hover:text-ink; }
-  .segments > button[aria-pressed="true"] { @apply bg-white text-ink shadow-sm; }
+  .segments > button[aria-pressed="true"] { @apply bg-raised text-ink shadow-sm; }
 
   .rise { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   /* An answer that appears a moment after its question */

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { mathPresets } from "@graphsmart/math-engine/catalog";
 import { physicsPresets } from "@graphsmart/physics-engine/catalog";
 import { angleLabel, exactTrig } from "@graphsmart/math-engine/trig";
@@ -11,10 +12,13 @@ import TrigTool from "./trig-tool";
 import Stage from "./stage";
 import Search, { type Entry } from "./search";
 import Install from "./install";
+import { toggleTheme, useDark } from "./theme";
 import { Chip, Icon, Logo } from "./ui";
 
+const Scan = dynamic(() => import("./scan"), { ssr: false });
+
 const libraries: Record<string, Preset[]> = { math: mathPresets, physics: physicsPresets };
-const sections = [["math", "Math"], ["physics", "Physics"], ["trig", "Speed Trig"], ["plot", "Plotter"], ["data", "Data"]] as const;
+const sections = [["math", "Math"], ["physics", "Physics"], ["trig", "Speed Trig"], ["scan", "Scan"], ["plot", "Plotter"], ["data", "Data"]] as const;
 const featured = ["math/unit-circle", "physics/drag-projectile", "math/riemann", "physics/incline", "math/fourier", "physics/orbit"];
 const favoritesKey = "graphsmart.favorites";
 
@@ -22,11 +26,21 @@ const entries: Entry[] = [
   { path: "math", name: "Math", detail: `${mathPresets.length} graphs, elementary school to beyond calculus`, icon: "math" },
   { path: "physics", name: "Physics", detail: `${physicsPresets.length} simulations`, icon: "physics" },
   { path: "trig", name: "Speed Trig", detail: "Unit-circle values against the clock", icon: "trig" },
+  { path: "scan", name: "Homework scanner", detail: "Take a photo of a problem and learn how to solve it", icon: "scan" },
   { path: "plot", name: "Plotter", detail: "Draw any equation or inequality", icon: "plot" },
   { path: "data", name: "Data", detail: "Statistics and a line of best fit", icon: "data" },
   ...(["math", "physics"] as const).flatMap((key) => libraries[key].map((p): Entry => ({ path: `${key}/${p.id}`, name: p.name, detail: p.formula, group: p.group, icon: key }))),
 ];
 const topic = (path: string) => entries.find((e) => e.path === path);
+
+/** An equation from a link such as #plot/y%20%3D%20x. */
+function decode(text = "") {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return "";
+  }
+}
 
 /** The front-page figure: a surface that turns slowly on its own. */
 function Lead() {
@@ -76,7 +90,7 @@ function TrigFeature() {
   return (
     <a href="#trig" className="glow group relative flex min-h-80 flex-col justify-between overflow-hidden rounded-xl p-6 text-white shadow-sm">
       <div>
-        <span className="chip bg-white text-brand">Important for Precalculus class</span>
+        <span className="chip bg-white text-[#6633ee]">Important for Precalculus class</span>
         <h2 className="mt-3 text-3xl font-semibold tracking-tight">Speed Trig</h2>
         <p className="mt-1 text-sm text-white/85">Every unit-circle value, against a 60-second clock.</p>
       </div>
@@ -84,7 +98,7 @@ function TrigFeature() {
         <span className="rise block">{fn}({angleLabel(degrees, "rad")})</span>
         <span className="reveal mt-1 block">= {exactTrig(fn, degrees).text}</span>
       </p>
-      <span className="self-start rounded-lg bg-white px-4 py-2 text-sm font-medium text-ink transition group-hover:bg-tint">Start drilling</span>
+      <span className="self-start rounded-lg bg-white px-4 py-2 text-sm font-medium text-[#0a0a0a] transition group-hover:bg-white/90">Start drilling</span>
     </a>
   );
 }
@@ -137,6 +151,8 @@ export default function Home() {
   const [searching, setSearching] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [mac, setMac] = useState(true);
+  const dark = useDark();
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0c0c0e" : "#ffffff"); }, [dark]);
   const closeSearch = useCallback(() => setSearching(false), []);
 
   useEffect(() => {
@@ -172,6 +188,7 @@ export default function Home() {
   }
 
   const [section = "", id] = route.split("/");
+  const plot = section === "plot" ? decode(id) : "";
   const library = libraries[section];
   const preset = library?.find((p) => p.id === id) ?? library?.[0];
   const index = library && preset ? library.indexOf(preset) : -1;
@@ -197,17 +214,20 @@ export default function Home() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-5 md:pb-0">
-      <header className="sticky top-3 z-30 mt-3 flex h-14 items-center gap-6 rounded-2xl border border-rule bg-white/85 pl-4 pr-3 shadow-sm backdrop-blur-lg">
+      <header className="sticky top-3 z-30 mt-3 flex h-14 items-center gap-3 rounded-2xl border lg:gap-6 border-rule bg-surface/85 pl-4 pr-3 shadow-sm backdrop-blur-lg">
         <a href="#" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"><Logo />GraphSmart</a>
-        <nav className="hidden gap-1 md:flex">
+        <nav className="hidden md:flex lg:gap-1">
           {sections.map(([key, label]) => (
             <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
-              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${section === key ? "bg-tint text-brand" : "text-mute hover:bg-wash hover:text-ink"}`}>
+              className={`rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors lg:px-3 ${section === key ? "bg-tint text-brand" : "text-mute hover:bg-wash hover:text-ink"}`}>
               {label}
             </a>
           ))}
         </nav>
-        <button aria-label="Search" className="ml-auto grid h-9 w-9 place-items-center p-0" onClick={() => setSearching(true)}><Icon name="search" /></button>
+        <div className="ml-auto flex gap-2">
+          <button aria-label={dark ? "Use light mode" : "Use dark mode"} className="grid h-9 w-9 place-items-center p-0" onClick={toggleTheme}><Icon name={dark ? "sun" : "moon"} /></button>
+          <button aria-label="Search" className="grid h-9 w-9 place-items-center p-0" onClick={() => setSearching(true)}><Icon name="search" /></button>
+        </div>
       </header>
 
       <main className="flex-1">
@@ -244,15 +264,15 @@ export default function Home() {
               </nav>
             </div>
           </div>
-        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter /> : section === "data" ? <DataTool /> : (
+        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
           <div className="rise space-y-4 pb-10">
             <section className="px-1 py-10 text-center sm:py-14">
               <h1 className="text-balance text-4xl font-semibold tracking-tight text-brand sm:text-5xl">What are we graphing today?</h1>
               <p className="mt-3 text-mute">{mathPresets.length + physicsPresets.length} math and physics figures you can move.</p>
               <div className="mx-auto mt-7 flex max-w-2xl flex-col gap-2.5 sm:flex-row">
-                <button onClick={() => setSearching(true)} className="flex h-[50px] flex-none items-center gap-3 border-transparent sm:flex-1 bg-wash px-4 text-left text-base font-normal text-mute shadow-none hover:bg-neutral-200/70">
+                <button onClick={() => setSearching(true)} className="flex h-[50px] flex-none items-center gap-3 border-transparent sm:flex-1 bg-wash px-4 text-left text-base font-normal text-mute shadow-none hover:bg-rule">
                   <Icon name="search" />Search topics or formulas
-                  <kbd className="ml-auto hidden rounded-md bg-neutral-200 px-1.5 py-0.5 font-sans text-xs font-medium sm:block">{mac ? "⌘K" : "Ctrl K"}</kbd>
+                  <kbd className="ml-auto hidden rounded-md bg-rule px-1.5 py-0.5 font-sans text-xs font-medium sm:block">{mac ? "⌘K" : "Ctrl K"}</kbd>
                 </button>
                 <div className="grid grid-cols-2 divide-x divide-rule overflow-hidden rounded-lg border border-rule shadow-xs">
                   {(["math", "physics"] as const).map((key) => (
@@ -266,6 +286,15 @@ export default function Home() {
               <Lead />
               <TrigFeature />
             </div>
+
+            <section className="card flex flex-wrap items-center gap-4 p-5">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-tint text-brand"><Icon name="scan" className="h-6 w-6" /></span>
+              <div className="min-w-48 flex-1">
+                <h2 className="kicker">Homework scanner</h2>
+                <p className="label">Take a photo of a problem. Get the steps, a hint, or your work checked.</p>
+              </div>
+              <a href="#scan" className="rounded-lg bg-[#6633ee] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#5424d6]">Scan a problem</a>
+            </section>
 
             <Install />
 
@@ -291,11 +320,11 @@ export default function Home() {
       </main>
 
       <footer className="label flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-rule px-1 py-5">
-        <span>Every calculation runs in your browser</span>
+        <span>Graphs and simulations run in your browser</span>
         <a href="https://github.com/JerryYao123/GraphSmart" className="hover:text-ink">Source on GitHub</a>
       </footer>
 
-      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-rule bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
+      <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-rule bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">
         {sections.map(([key, label]) => (
           <a key={key} href={`#${key}`} onClick={() => setQuery("")} aria-current={section === key ? "page" : undefined}
             className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${section === key ? "text-brand" : "text-mute"}`}>
@@ -304,7 +333,7 @@ export default function Home() {
         ))}
       </nav>
 
-      <Search open={searching} onClose={closeSearch} entries={entries} start={5} />
+      <Search open={searching} onClose={closeSearch} entries={entries} start={6} />
     </div>
   );
 }

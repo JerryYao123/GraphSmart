@@ -1,1 +1,7 @@
-{ "name": "@graphsmart/shared", "version": "0.1.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts", "./answer": "./src/answer.ts" } }
+{
+  "name": "@graphsmart/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./answer": "./src/answer.ts", "./claude": "./src/claude.ts" }
+}

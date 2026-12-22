@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { fmt, type Shape, type View } from "@graphsmart/shared";
+import { fmt, nightColour, type Shape, type View } from "@graphsmart/shared";
 import { niceStep } from "@graphsmart/math-engine";
+import { useDark } from "./theme";
 
 interface Props {
   view: View;
@@ -47,7 +48,7 @@ function Crosshair({ view }: { view: View }) {
         <>
           <span className="absolute inset-y-0 w-px bg-ink/15" style={{ left: at.x }} />
           <span className="absolute inset-x-0 h-px bg-ink/15" style={{ top: at.y }} />
-          <span className="absolute bottom-2 left-2 rounded-md border border-rule bg-white/90 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
+          <span className="absolute bottom-2 left-2 rounded-md border border-rule bg-surface/90 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
             x {fmt(view.xMin + (at.x / at.w) * (view.xMax - view.xMin))} &nbsp; y {fmt(view.yMax - (at.y / at.h) * (view.yMax - view.yMin))}
           </span>
         </>
@@ -57,6 +58,7 @@ function Crosshair({ view }: { view: View }) {
 }
 
 export default function Stage({ view, shapes, equal, grid = true, className = "h-[52vh] min-h-72", onViewChange, onRotate }: Props) {
+  const dark = useDark();
   const ref = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [, setFontsReady] = useState(false);
@@ -103,6 +105,7 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
     const ctx = canvas.getContext("2d")!;
     ctx.scale(ratio, ratio);
     ctx.lineJoin = ctx.lineCap = "round";
+    const ink = (colour: string) => (dark ? nightColour(colour) : colour);
     const root = getComputedStyle(document.documentElement);
     const mono = `${root.getPropertyValue("--font-gm") || "ui-monospace"}, monospace`;
     const sans = `${root.getPropertyValue("--font-geist") || "system-ui"}, sans-serif`;
@@ -116,18 +119,18 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
 
     if (grid) {
       ctx.font = `10.5px ${mono}`;
-      ctx.fillStyle = "#7a7a7a";
+      ctx.fillStyle = ink("#7a7a7a");
       ctx.lineWidth = 1;
       const xStep = niceStep(xMax - xMin, Math.max(3, width / 90)), yStep = niceStep(yMax - yMin, Math.max(3, height / 60));
       // Half-pixel offsets keep the hairlines crisp
       const snap = (n: number) => Math.round(n) + 0.5;
       for (let i = Math.ceil(xMin / xStep); i <= xMax / xStep; i++) {
-        ctx.strokeStyle = i ? "#14141412" : "#a3a3a3";
+        ctx.strokeStyle = ink(i ? "#14141412" : "#a3a3a3");
         stroke(snap(px(i * xStep)), 0, snap(px(i * xStep)), height);
         ctx.fillText(fmt(i * xStep, 6), px(i * xStep) + 4, clamp(py(0) + 13, height - 5));
       }
       for (let i = Math.ceil(yMin / yStep); i <= yMax / yStep; i++) {
-        ctx.strokeStyle = i ? "#14141412" : "#a3a3a3";
+        ctx.strokeStyle = ink(i ? "#14141412" : "#a3a3a3");
         stroke(0, snap(py(i * yStep)), width, snap(py(i * yStep)));
         if (i) ctx.fillText(fmt(i * yStep, 6), clamp(px(0) + 5, width - 36), py(i * yStep) - 4);
       }
@@ -145,28 +148,28 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
           else ctx.lineTo(sx, sy);
           lastY = sy;
         }
-        if (s.fill) { ctx.fillStyle = s.fill; ctx.fill(); }
-        ctx.strokeStyle = s.c ?? "#1f5fd6";
+        if (s.fill) { ctx.fillStyle = ink(s.fill); ctx.fill(); }
+        ctx.strokeStyle = ink(s.c ?? "#1f5fd6");
         ctx.lineWidth = s.w ?? 2.25;
         ctx.setLineDash(s.dash ? [5, 5] : []);
         ctx.stroke();
         ctx.setLineDash([]);
       } else if (s.k === "segs") {
-        ctx.strokeStyle = s.c;
+        ctx.strokeStyle = ink(s.c);
         ctx.lineWidth = s.w ?? 2;
         ctx.beginPath();
         for (const [x1, y1, x2, y2] of s.segs) { ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); }
         ctx.stroke();
       } else if (s.k === "dot") {
         const r = s.r ?? 5;
-        ctx.fillStyle = s.c;
+        ctx.fillStyle = ink(s.c);
         ctx.beginPath(); ctx.arc(px(s.at[0]), py(s.at[1]), r, 0, Math.PI * 2); ctx.fill();
-        // A white ring keeps markers legible where they sit on a curve
-        if (r > 4) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); }
+        // A ring in the background colour keeps markers legible where they sit on a curve
+        if (r > 4) { ctx.strokeStyle = ink("#ffffff"); ctx.lineWidth = 2; ctx.stroke(); }
       } else if (s.k === "arrow") {
         const x1 = px(s.from[0]), y1 = py(s.from[1]), x2 = px(s.to[0]), y2 = py(s.to[1]);
         const angle = Math.atan2(y2 - y1, x2 - x1), head = Math.min(9, Math.hypot(x2 - x1, y2 - y1) / 2);
-        ctx.strokeStyle = ctx.fillStyle = s.c;
+        ctx.strokeStyle = ctx.fillStyle = ink(s.c);
         ctx.lineWidth = 2;
         stroke(x1, y1, x2, y2);
         ctx.beginPath();
@@ -176,7 +179,7 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
         ctx.fill();
         if (s.label) { ctx.font = `500 12px ${sans}`; ctx.fillText(s.label, x2 + 7, y2 - 6); }
       } else {
-        ctx.fillStyle = s.c ?? "#3f3f3b";
+        ctx.fillStyle = ink(s.c ?? "#3f3f3b");
         ctx.font = s.size ? `500 ${s.size}px ${sans}` : `11px ${mono}`;
         ctx.textAlign = "center";
         ctx.fillText(s.text, px(s.at[0]), py(s.at[1]));

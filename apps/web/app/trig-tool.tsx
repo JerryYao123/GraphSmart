@@ -161,7 +161,7 @@ export default function TrigTool() {
                     {done.results.filter((r) => !r.ok).map((r, i) => (
                       <li key={i} className="flex items-baseline justify-between gap-4 border-b border-rule py-2 font-medium">
                         <span>{ask(r.q)} = {r.q.answer.text}</span>
-                        <span className="text-sm text-red-700">you wrote {pretty(r.given)}</span>
+                        <span className="text-sm text-red-700 dark:text-red-400">you wrote {pretty(r.given)}</span>
                       </li>
                     ))}
                   </ul>
@@ -203,13 +203,13 @@ export default function TrigTool() {
                   ))}
                   <button type="button" className="h-10" onClick={() => { submit("undefined"); input.current?.focus(); }}>undefined</button>
                 </div>
-                {note && <p className="mt-4 text-sm text-amber-700">{note}</p>}
+                {note && <p className="mt-4 text-sm text-amber-700 dark:text-amber-400">{note}</p>}
               </div>
 
               <div className="min-h-[3.25rem] border-t border-rule px-5 py-3 text-sm" aria-live="polite">
                 {last ? (
                   <p>
-                    <span className={`font-semibold ${last.ok ? "text-green-700" : "text-red-700"}`}>{last.ok ? "Correct." : "Not quite."}</span>{" "}
+                    <span className={`font-semibold ${last.ok ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"}`}>{last.ok ? "Correct." : "Not quite."}</span>{" "}
                     <span className="font-medium">{ask(last.q)} = {last.q.answer.text}</span>
                     {!last.ok && <span className="text-mute"> You wrote {pretty(last.given)}. {trigReason(last.q)}</span>}
                   </p>

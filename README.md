@@ -25,9 +25,13 @@ Requires Node.js 24 or later.
 
 The site is an installable web app: `apps/web/app/manifest.ts` describes it and `apps/web/app/sw.js/route.ts` generates the service worker that keeps a copy on the device, so it opens without a connection. Each build replaces the previous copy. The service worker is not registered by `npm run dev`.
 
+## Claude features
+
+The homework scanner (`#scan`) and the Companion call Anthropic's API straight from the browser with the visitor's own key. There is no server and no key in this repository: each person pastes theirs into the site, and it is kept in that browser's storage. `packages/shared/src/claude.ts` holds the API client and the model names. Anthropic bills the owner of the key.
+
 ## The Companion
 
-Typing `20850` into the Speed Trig answer bar opens an AI companion. It runs a small open model (Qwen3.5-2B, about 1.1 GB, downloaded once from Hugging Face) in the browser with WebGPU, so there is no server and no API key, and questions never leave the device. Unit-circle values in its answers come from `packages/math-engine`, not from the model. It needs a browser with WebGPU.
+Typing `20850` into the Speed Trig answer bar opens an AI companion. With an Anthropic key connected, Claude answers. Without one, it can run a small open model (Qwen3.5-2B, about 1.1 GB, downloaded once from Hugging Face) in the browser with WebGPU, so questions never leave the device. Unit-circle values in its answers come from `packages/math-engine`, not from the model. The on-device model needs a browser with WebGPU.
 
 ## Not built yet
 

@@ -40,7 +40,7 @@ export default function Search({ open, onClose, entries, start }: { open: boolea
 
   return (
     <dialog ref={dialog} onClose={onClose} onClick={(e) => e.target === dialog.current && onClose()} aria-label="Search"
-      className="mx-auto mt-[10vh] w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-2xl border border-rule bg-white p-0 text-ink shadow-2xl">
+      className="mx-auto mt-[10vh] w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-2xl border border-rule bg-surface p-0 text-ink shadow-2xl">
       <div className="flex items-center gap-3 border-b border-rule px-4">
         <Icon name="search" className="h-5 w-5 text-mute" />
         <input autoFocus value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={key} placeholder="Search topics, tools and formulas"

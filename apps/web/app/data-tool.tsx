@@ -38,7 +38,7 @@ export default function DataTool() {
         <figure>
           {result.view
             ? <Stage view={result.view} shapes={result.shapes} />
-            : <p className="card grid h-72 place-items-center px-6 text-center text-red-700">{result.error}</p>}
+            : <p className="card grid h-72 place-items-center px-6 text-center text-red-700 dark:text-red-400">{result.error}</p>}
           <figcaption className="label mt-2">Scatter plot with least-squares line</figcaption>
         </figure>
 

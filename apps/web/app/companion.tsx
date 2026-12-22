@@ -1,17 +1,18 @@
 "use client";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import katex from "katex";
-import "katex/dist/katex.min.css";
 import type { MLCEngine } from "@mlc-ai/web-llm";
 import { angleLabel, trigMentions, trigReason, type TrigQuestion } from "@graphsmart/math-engine/trig";
-import { parseAnswer, type Inline } from "@graphsmart/shared/answer";
+import { askClaude, claudeModels } from "@graphsmart/shared/claude";
+import { KeyForm, RemoveKey, useKey } from "./key";
+import Rich from "./rich";
 
-// A small model that runs on the visitor's own graphics chip. Nothing typed here leaves the device.
+// Used when there is no Anthropic key: a small model on the visitor's own graphics chip, so nothing typed leaves the device
 const model = "Qwen3.5-2B-q4f16_1-MLC";
 const size = "about 1.1 GB";
 
 const system = "You are the GraphSmart Companion, a friendly tutor inside a math and physics website. Answer any question clearly and briefly: a few short steps, then the final answer. Write math in LaTeX between dollar signs. If you are not sure, say so. Keep answers suitable for school.";
+const graphs = " When a graph of an equation in x and y would help, put it on a line of its own exactly like this: [[graph: y = 2*x^2 - 4]]. Use calculator notation (*, ^, sqrt(), sin(), pi), numbers instead of unknown letters, and at most one graph.";
 
 const starters = [
   "Why is cot(4π/3) equal to √3/3?",
@@ -27,48 +28,11 @@ type Gpu = { requestAdapter(): Promise<{ features: { has(name: string): boolean 
 
 const written = (q: TrigQuestion) => `${q.fn}(${angleLabel(q.degrees, q.unit)}) = ${q.answer.text}`;
 
-const typeset = new Map<string, string>();
-function tex(source: string, display: boolean) {
-  const key = (display ? "block " : "inline ") + source;
-  let html = typeset.get(key);
-  if (html === undefined) typeset.set(key, html = katex.renderToString(source, { displayMode: display, throwOnError: false }));
-  return html;
-}
-
-function Parts({ parts }: { parts: Inline[] }) {
-  return parts.map((part, i) => {
-    // KaTeX escapes what it is given, so its output is safe to place as HTML
-    const body = part.kind === "math" ? <span dangerouslySetInnerHTML={{ __html: tex(part.text, false) }} />
-      : part.kind === "code" ? <code className="bg-wash px-1 font-mono text-[0.9em]">{part.text}</code>
-        : part.kind === "italic" ? <em>{part.text}</em>
-          : part.text;
-    return part.bold ? <strong key={i}>{body}</strong> : <Fragment key={i}>{body}</Fragment>;
-  });
-}
-
-function Rich({ text, live }: { text: string; live: boolean }) {
-  return parseAnswer(text, live).map((block, i) => {
-    switch (block.kind) {
-      case "heading": return <p key={i} className="mb-2 mt-5 text-lg font-semibold first:mt-0"><Parts parts={block.parts} /></p>;
-      case "math": return <div key={i} className="my-3 overflow-x-auto overflow-y-hidden py-1" dangerouslySetInnerHTML={{ __html: tex(block.tex, true) }} />;
-      case "code": return <pre key={i} className="my-3 overflow-x-auto bg-wash p-3 font-mono text-[13px]">{block.text}</pre>;
-      case "list": return (
-        <ul key={i} className="my-3 space-y-1.5">
-          {block.items.map((item, j) => <li key={j} className="flex gap-3"><span className="shrink-0 tabular-nums text-mute">{item.marker}</span><span className="min-w-0"><Parts parts={item.parts} /></span></li>)}
-        </ul>
-      );
-      case "paragraph": return (
-        <p key={i} className="my-3 first:mt-0">
-          {block.lines.map((line, j) => <Fragment key={j}>{j > 0 && <br />}<Parts parts={line} /></Fragment>)}
-        </p>
-      );
-    }
-  });
-}
-
 export default function Companion({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [shown, setShown] = useState(false);
-  const [phase, setPhase] = useState<Phase>("checking");
+  const key = useKey();
+  const [local, setPhase] = useState<Phase>("checking");
+  const phase: Phase = key ? "ready" : local;
   const [cached, setCached] = useState(false);
   const [progress, setProgress] = useState(0);
   const [problem, setProblem] = useState("");
@@ -76,6 +40,7 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const engine = useRef<MLCEngine | null>(null);
+  const stop = useRef<AbortController | null>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -101,6 +66,7 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
   }
 
   useEffect(() => {
+    if (key) return;
     let current = true;
     (async () => {
       const adapter = await (navigator as Navigator & { gpu?: Gpu }).gpu?.requestAdapter().catch(() => null);
@@ -117,8 +83,11 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
     return () => {
       current = false;
       engine.current?.unload();
+      engine.current = null;
     };
-  }, []);
+  }, [key]);
+
+  useEffect(() => () => stop.current?.abort(), []);
 
   // While open, the page behind is switched off, and what was focused there gets the focus back afterwards
   useEffect(() => {
@@ -147,7 +116,7 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
 
   async function ask(text: string) {
     const question = text.trim();
-    if (!question || busy || !engine.current) return;
+    if (!question || busy || (!key && !engine.current)) return;
     // Unit-circle values come from the site's own calculator, because a small model gets them wrong too often
     const checked = trigMentions(question);
     const note = checked.length
@@ -158,19 +127,26 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
     setDraft("");
     setBusy(true);
     const add = (piece: string) => setMessages((all) => all.map((m, i) => (i === all.length - 1 ? { ...m, content: m.content + piece } : m)));
+    const control = stop.current = new AbortController();
     try {
+      if (key) {
+        const past = history.filter((m) => m.content.trim()).map((m) => ({ role: m.role, content: m.content + (m.note ?? "") }));
+        for await (const piece of askClaude({ key, model: claudeModels.fast, system: system + graphs, messages: past, signal: control.signal })) add(piece);
+        return;
+      }
       // The question, plus as many earlier messages as fit comfortably in the model's memory
       const recent: Message[] = [];
       for (let i = history.length - 1, used = 0; i >= 0 && (!recent.length || (used += history[i].content.length) < 4500); i--) recent.unshift(history[i]);
-      const stream = await engine.current.chat.completions.create({
+      const stream = await engine.current!.chat.completions.create({
         stream: true, temperature: 0.4, max_tokens: 900, extra_body: { enable_thinking: false },
         messages: [{ role: "system", content: system }, ...recent.map((m) => ({ role: m.role, content: m.content.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim() + (m.note ?? "") }))],
       });
       for await (const chunk of stream) add(chunk.choices[0]?.delta?.content ?? "");
     } catch (e) {
-      add(`\n\nSomething went wrong: ${(e as Error).message}`);
+      if (!control.signal.aborted) add(`\n\n${(e as Error).message}`);
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   const percent = Math.round(progress * 100);
@@ -178,9 +154,9 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
   // Attached to the page itself, so it covers the whole window whatever it was opened from
   return createPortal(
     <div ref={overlay} className="fixed inset-0 z-50" inert={!shown}>
-      <div onClick={onClose} className={`absolute inset-0 bg-ink/30 backdrop-blur-[2px] transition-opacity duration-300 ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`} />
+      <div onClick={onClose} className={`absolute inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 ${shown ? "opacity-100" : "pointer-events-none opacity-0"}`} />
       <section ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Companion"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-xl flex-col overflow-hidden bg-white outline-none sm:inset-y-3 sm:right-3 sm:rounded-2xl transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${shown ? "shadow-2xl" : "translate-x-[calc(100%+1rem)]"}`}>
+        className={`absolute inset-y-0 right-0 flex w-full max-w-xl flex-col overflow-hidden bg-surface outline-none sm:inset-y-3 sm:right-3 sm:rounded-2xl transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${shown ? "shadow-2xl" : "translate-x-[calc(100%+1rem)]"}`}>
         <header className="glow px-6 pb-4 pt-5 text-white">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -194,7 +170,7 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
               d={`M0 10 Q12.5 1 25 10 ${Array.from({ length: 23 }, (_, i) => `T${i * 25 + 50} 10`).join(" ")}`} />
           </svg>
           <p className="mt-2 text-[13px] text-white/85">
-            {phase === "ready" ? (busy ? "Thinking" : "Ready") : phase === "loading" ? "Starting up" : "Asleep"} · runs on this device
+            {phase === "ready" ? (busy ? "Thinking" : "Ready") : phase === "loading" ? "Starting up" : "Asleep"} · {key ? "Claude" : "runs on this device"}
           </p>
         </header>
 
@@ -205,8 +181,9 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
             <>
               <h3 className="text-2xl font-semibold tracking-tight">This browser can’t run the Companion.</h3>
               <p className="mt-3 text-sm leading-relaxed text-mute">
-                It runs an AI model on your device’s graphics chip, which this browser doesn’t offer. Try a recent version of Chrome, Edge or Safari on a newer computer.
+                It runs an AI model on your device’s graphics chip, which this browser doesn’t offer. Connect an Anthropic key and Claude will answer instead.
               </p>
+              <div className="mt-6"><KeyForm /></div>
             </>
           )}
 
@@ -220,6 +197,8 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
                 <p className="mt-1 text-sm leading-relaxed text-mute">The model is fetched from Hugging Face and kept in this browser. Use Wi-Fi. After that it opens in a few seconds.</p>
                 <button className="primary mt-4 px-5 py-2.5 text-sm" onClick={load}>Download and start</button>
               </div>
+              <p className="label my-4 text-center">or, with no download and better answers</p>
+              <KeyForm />
             </>
           )}
 
@@ -235,8 +214,9 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
           {phase === "failed" && (
             <>
               <h3 className="text-2xl font-semibold tracking-tight">It didn’t start.</h3>
-              <p className="mt-3 text-sm leading-relaxed text-red-700">{problem}</p>
+              <p className="mt-3 text-sm leading-relaxed text-red-700 dark:text-red-400">{problem}</p>
               <button className="mt-4" onClick={load}>Try again</button>
+              <div className="mt-6"><KeyForm /></div>
             </>
           )}
 
@@ -288,10 +268,12 @@ export default function Companion({ open, onClose }: { open: boolean; onClose: (
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(draft); } }}
               className="field resize-none" />
             {busy
-              ? <button type="button" className="h-11 shrink-0 px-5" onClick={() => engine.current?.interruptGenerate()}>Stop</button>
+              ? <button type="button" className="h-11 shrink-0 px-5" onClick={() => { stop.current?.abort(); engine.current?.interruptGenerate(); }}>Stop</button>
               : <button className="primary h-11 shrink-0 px-5 disabled:pointer-events-none disabled:opacity-40" disabled={phase !== "ready" || !draft.trim()}>Ask</button>}
           </div>
-          <p className="label mt-3">A small model. It can be wrong, especially with arithmetic, so check anything important.</p>
+          <p className="label mt-3 flex flex-wrap justify-between gap-x-4">
+            {key ? <><span>Claude can make mistakes. Questions go to Anthropic.</span><RemoveKey /></> : "A small model. It can be wrong, especially with arithmetic, so check anything important."}
+          </p>
         </form>
       </section>
     </div>,

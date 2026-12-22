@@ -39,6 +39,21 @@ export const C = {
 };
 export const palette = [C.blue, C.pink, C.green, C.amber, C.violet, C.red];
 
+// What each colour used in a figure becomes on a dark background
+const night: Record<string, string> = {
+  [C.blue]: "#6aa1ff", [C.pink]: "#ff79a8", [C.green]: "#45d191", [C.amber]: "#ffb73d", [C.violet]: "#a994ff", [C.red]: "#ff7d6b",
+  [C.ink]: "#ededf0", [C.dim]: "#6d6d76", "#ffffff": "#151518", "#f1f1ec": "#26262b", "#d6d6d0": "#4a4a52",
+  "#3f3f3b": "#c9c9cf", "#7a7a7a": "#93939c", "#a3a3a3": "#6d6d76", "#737373": "#9d9da6",
+};
+
+/** The dark-mode version of a colour. Keeps any transparency, and turns pale tints into deep ones. */
+export function nightColour(colour: string): string {
+  const hsl = colour.match(/^hsl\((\S+) (\S+)% (\S+)%\)$/);
+  if (hsl) return Number(hsl[3]) > 80 ? `hsl(${hsl[1]} 45% 20%)` : `hsl(${hsl[1]} ${hsl[2]}% 68%)`;
+  const solid = colour.slice(0, 7);
+  return night[solid] ? night[solid] + colour.slice(7) : colour;
+}
+
 export const P = (key: string, label: string, min: number, max: number, value: number, step = 0.1): Param =>
   ({ key, label, min, max, value, step });
 

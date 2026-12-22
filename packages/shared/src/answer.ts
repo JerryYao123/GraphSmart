@@ -5,7 +5,9 @@ export type Block =
   | { kind: "heading"; parts: Inline[] }
   | { kind: "list"; items: { marker: string; parts: Inline[] }[] }
   | { kind: "math"; tex: string }
-  | { kind: "code"; text: string };
+  | { kind: "code"; text: string }
+  /** An equation the model asked to have drawn, written on its own line as [[graph: y = x^2]] */
+  | { kind: "graph"; equation: string };
 
 // `code`, $math$, the ** that switches bold on or off, and *italics*. A "$" only opens math when it hugs what follows, so "$5 and $10" stays as money.
 const inlinePattern = /(`[^`\n]+`)|(\$(?!\s)(?:\\.|[^$\\\n])+?(?<!\s)\$(?!\d))|(\*\*)|(\*(?![\s*])[^*\n]+?(?<![\s*])\*)/g;
@@ -38,9 +40,13 @@ function prose(text: string, blocks: Block[]) {
     open = null;
   };
   for (const line of text.split("\n")) {
+    const graph = line.match(/^\s*\[\[graph:\s*(.+?)\s*\]\]\s*$/i);
     const item = line.match(/^\s*([-*•]|\d+[.)])\s+(.*)$/), heading = line.match(/^\s*#{1,6}\s+(.*)$/);
     if (!line.trim() || /^\s*([-*_])\1{2,}\s*$/.test(line)) close();
-    else if (heading) {
+    else if (graph) {
+      close();
+      blocks.push({ kind: "graph", equation: graph[1] });
+    } else if (heading) {
       close();
       blocks.push({ kind: "heading", parts: parseInline(heading[1].replaceAll("**", "")) });
     } else if (item) {
@@ -69,6 +75,7 @@ export function parseAnswer(raw: string, live = false): Block[] {
     .replace(/\\\(([\s\S]+?)\\\)/g, (_, tex: string) => `$${tex.trim()}$`);
   if (live) {
     const lastLine = text.slice(text.lastIndexOf("\n") + 1);
+    text = text.replace(/\n?\s*\[(\[[^\]\n]*\]?)?$/, "");
     if ((text.match(/\$\$/g)?.length ?? 0) % 2) text = text.slice(0, text.lastIndexOf("$$"));
     else if ((lastLine.replaceAll("$$", "").match(/(?<!\\)\$/g)?.length ?? 0) % 2) text = text.slice(0, text.lastIndexOf("$"));
   }

@@ -110,4 +110,16 @@ export function relation(input: string, params: Record<string, number> = {}) {
   return op === "=" ? { kind: "implicit" as const, edge } : { kind: "region" as const, test: (x: number, y: number) => compare(edge(x, y), op), edge };
 }
 
+/** For equations that come from a link or an AI answer: true only if it is plain maths that can be drawn as it stands. */
+export function drawable(input: string): boolean {
+  if (input.split(/[<>=≤≥]+/).some((side) => !side.trim())) return false;
+  if (input.length > 120 || !/^[\w\s+\-*/^().,=<>≤≥πθ]+$/.test(input) || /import|unit|eval|parse|config|simplify|derivative/i.test(input)) return false;
+  try {
+    relation(input);
+    return !sliderNames(input).length;
+  } catch {
+    return false;
+  }
+}
+
 const compare = (d: number, op: string) => (op === "<" ? d < 0 : op === "<=" ? d <= 0 : op === ">" ? d > 0 : d >= 0);

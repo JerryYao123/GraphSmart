@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { contour, relation, sliderNames } from "@graphsmart/math-engine";
+import { contour, drawable, relation, sliderNames } from "@graphsmart/math-engine";
 import { curve, param, palette, type Shape, type View } from "@graphsmart/shared";
 import Stage from "./stage";
 import { Slider } from "./ui";
@@ -10,7 +10,7 @@ const storageKey = "graphsmart.projects";
 const examples = ["y = a*sin(b*x)", "x^2 + y^2 = 25", "r = 6*sin(4*theta)", "y > x^2 - 4", "sin(x) + sin(y) = 0.5", "y = floor(x)"];
 type Projects = Record<string, string[]>;
 
-function draw(item: ReturnType<typeof relation>, v: View, color: string): Shape[] {
+export function draw(item: ReturnType<typeof relation>, v: View, color: string): Shape[] {
   if (item.kind === "function") return [curve(item.fn, v.xMin, v.xMax, color, 1500)];
   if (item.kind === "polar") return [param((t) => { const r = item.r(t); return [r * Math.cos(t), r * Math.sin(t)]; }, 0, 12 * Math.PI, color, 4000)];
   const edge: Shape = { k: "segs", segs: contour(item.edge, v, 180), c: color };
@@ -26,8 +26,9 @@ function draw(item: ReturnType<typeof relation>, v: View, color: string): Shape[
   return [{ k: "segs", segs, c: `${color}30`, w: 3 }, edge];
 }
 
-export default function Plotter() {
-  const [equations, setEquations] = useState(["y = a*sin(x)", "x^2 + y^2 = 36"]);
+/** `start` is an equation from a link, shown instead of the examples. */
+export default function Plotter({ start }: { start: string }) {
+  const [equations, setEquations] = useState(() => (drawable(start) ? [start] : ["y = a*sin(x)", "x^2 + y^2 = 36"]));
   const [sliders, setSliders] = useState<Record<string, number>>({ a: 3 });
   const [view, setView] = useState(home);
   const [name, setName] = useState("");
@@ -93,7 +94,7 @@ export default function Plotter() {
                       onChange={(e) => setEquations(equations.map((old, j) => (j === i ? e.target.value : old)))} />
                     <button aria-label={`Remove equation ${i + 1}`} className="h-[38px] w-[38px] shrink-0 p-0!" onClick={() => setEquations(equations.filter((_, j) => j !== i))}>×</button>
                   </div>
-                  {parsed[i].error && <p className="ml-5 mt-1 text-sm text-red-700">{parsed[i].error}</p>}
+                  {parsed[i].error && <p className="ml-5 mt-1 text-sm text-red-700 dark:text-red-400">{parsed[i].error}</p>}
                 </div>
               ))}
             </div>
@@ -147,7 +148,7 @@ export default function Plotter() {
                 </div>
               ))}
             </div>
-            {message && <p className="mt-2 text-sm text-red-700">{message}</p>}
+            {message && <p className="mt-2 text-sm text-red-700 dark:text-red-400">{message}</p>}
           </section>
         </aside>
       </div>

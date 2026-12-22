@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { themeScript } from "./theme-script";
 import "./globals.css";
 
 // Geist has no Greek letters, so π and θ come from Inter. The automatic fallback is off because it would supply them from Arial first.
@@ -16,7 +17,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${greek.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${greek.variable} ${mono.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>{children}</body>
     </html>
   );

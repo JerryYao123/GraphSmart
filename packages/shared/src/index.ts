@@ -34,8 +34,8 @@ export interface Preset {
 }
 
 export const C = {
-  blue: "#38bdf8", pink: "#f472b6", green: "#4ade80", amber: "#fbbf24",
-  violet: "#a78bfa", red: "#fb7185", white: "#e2e8f0", dim: "#64748b",
+  blue: "#1f5fd6", pink: "#d6336c", green: "#15935a", amber: "#e08a00",
+  violet: "#6b4fd8", red: "#d9402b", ink: "#141414", dim: "#b4b4ae",
 };
 export const palette = [C.blue, C.pink, C.green, C.amber, C.violet, C.red];
 

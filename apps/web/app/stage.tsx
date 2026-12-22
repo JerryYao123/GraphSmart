@@ -20,9 +20,46 @@ function fit(v: View, width: number, height: number, equal?: boolean): View {
   return { xMin: cx - (unit * width) / 2, xMax: cx + (unit * width) / 2, yMin: cy - (unit * height) / 2, yMax: cy + (unit * height) / 2 };
 }
 
+/** Mouse crosshair with a coordinate readout. Keeps its own state so the canvas isn't redrawn on every move. */
+function Crosshair({ view }: { view: View }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+
+  useEffect(() => {
+    const host = ref.current!.parentElement!;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const box = host.getBoundingClientRect();
+      setAt({ x: e.clientX - box.left, y: e.clientY - box.top, w: box.width, h: box.height });
+    };
+    const leave = () => setAt(null);
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerleave", leave);
+    return () => {
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
+  return (
+    <div ref={ref} className="pointer-events-none absolute inset-0 overflow-hidden">
+      {at && (
+        <>
+          <span className="absolute inset-y-0 w-px bg-ink/15" style={{ left: at.x }} />
+          <span className="absolute inset-x-0 h-px bg-ink/15" style={{ top: at.y }} />
+          <span className="absolute bottom-2 left-2 border border-rule bg-white/90 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
+            x {fmt(view.xMin + (at.x / at.w) * (view.xMax - view.xMin))} &nbsp; y {fmt(view.yMax - (at.y / at.h) * (view.yMax - view.yMin))}
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function Stage({ view, shapes, equal, grid = true, className = "h-[52vh] min-h-72", onViewChange, onRotate }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [, setFontsReady] = useState(false);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const shown = fit(view, size.width, size.height, equal);
   const interactive = Boolean(onViewChange || onRotate);
@@ -30,6 +67,8 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setSize(entry.contentRect));
     observer.observe(ref.current!);
+    // Canvas text can only use the web fonts once they have loaded
+    document.fonts?.ready.then(() => setFontsReady(true));
     return () => observer.disconnect();
   }, []);
 
@@ -64,6 +103,9 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
     const ctx = canvas.getContext("2d")!;
     ctx.scale(ratio, ratio);
     ctx.lineJoin = ctx.lineCap = "round";
+    const root = getComputedStyle(document.documentElement);
+    const mono = `${root.getPropertyValue("--font-jb") || "ui-monospace"}, monospace`;
+    const sans = `${root.getPropertyValue("--font-inter") || "system-ui"}, sans-serif`;
     const { xMin, xMax, yMin, yMax } = shown;
     const px = (x: number) => ((x - xMin) / (xMax - xMin)) * width;
     const py = (y: number) => height - ((y - yMin) / (yMax - yMin)) * height;
@@ -73,19 +115,21 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
     };
 
     if (grid) {
-      ctx.font = "11px ui-monospace, monospace";
-      ctx.fillStyle = "#64748b";
+      ctx.font = `10.5px ${mono}`;
+      ctx.fillStyle = "#8a8a84";
       ctx.lineWidth = 1;
       const xStep = niceStep(xMax - xMin, Math.max(3, width / 90)), yStep = niceStep(yMax - yMin, Math.max(3, height / 60));
+      // Half-pixel offsets keep the hairlines crisp
+      const snap = (n: number) => Math.round(n) + 0.5;
       for (let i = Math.ceil(xMin / xStep); i <= xMax / xStep; i++) {
-        ctx.strokeStyle = i ? "#94a3b81a" : "#94a3b880";
-        stroke(px(i * xStep), 0, px(i * xStep), height);
-        ctx.fillText(fmt(i * xStep, 6), px(i * xStep) + 3, clamp(py(0) + 13, height - 4));
+        ctx.strokeStyle = i ? "#14141412" : "#141414";
+        stroke(snap(px(i * xStep)), 0, snap(px(i * xStep)), height);
+        ctx.fillText(fmt(i * xStep, 6), px(i * xStep) + 4, clamp(py(0) + 13, height - 5));
       }
       for (let i = Math.ceil(yMin / yStep); i <= yMax / yStep; i++) {
-        ctx.strokeStyle = i ? "#94a3b81a" : "#94a3b880";
-        stroke(0, py(i * yStep), width, py(i * yStep));
-        if (i) ctx.fillText(fmt(i * yStep, 6), clamp(px(0) + 4, width - 34), py(i * yStep) - 3);
+        ctx.strokeStyle = i ? "#14141412" : "#141414";
+        stroke(0, snap(py(i * yStep)), width, snap(py(i * yStep)));
+        if (i) ctx.fillText(fmt(i * yStep, 6), clamp(px(0) + 5, width - 36), py(i * yStep) - 4);
       }
     }
 
@@ -102,13 +146,10 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
           lastY = sy;
         }
         if (s.fill) { ctx.fillStyle = s.fill; ctx.fill(); }
-        ctx.strokeStyle = s.c ?? "#38bdf8";
-        ctx.lineWidth = s.w ?? 2.5;
-        ctx.setLineDash(s.dash ? [6, 6] : []);
-        ctx.shadowColor = ctx.strokeStyle;
-        ctx.shadowBlur = !s.fill && s.pts.length > 100 && ctx.lineWidth > 2 ? 10 : 0;
+        ctx.strokeStyle = s.c ?? "#1f5fd6";
+        ctx.lineWidth = s.w ?? 2.25;
+        ctx.setLineDash(s.dash ? [5, 5] : []);
         ctx.stroke();
-        ctx.shadowBlur = 0;
         ctx.setLineDash([]);
       } else if (s.k === "segs") {
         ctx.strokeStyle = s.c;
@@ -117,25 +158,26 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
         for (const [x1, y1, x2, y2] of s.segs) { ctx.moveTo(px(x1), py(y1)); ctx.lineTo(px(x2), py(y2)); }
         ctx.stroke();
       } else if (s.k === "dot") {
-        ctx.fillStyle = ctx.shadowColor = s.c;
-        ctx.shadowBlur = (s.r ?? 5) > 4 ? 12 : 0;
-        ctx.beginPath(); ctx.arc(px(s.at[0]), py(s.at[1]), s.r ?? 5, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
+        const r = s.r ?? 5;
+        ctx.fillStyle = s.c;
+        ctx.beginPath(); ctx.arc(px(s.at[0]), py(s.at[1]), r, 0, Math.PI * 2); ctx.fill();
+        // A white ring keeps markers legible where they sit on a curve
+        if (r > 4) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); }
       } else if (s.k === "arrow") {
         const x1 = px(s.from[0]), y1 = py(s.from[1]), x2 = px(s.to[0]), y2 = py(s.to[1]);
-        const angle = Math.atan2(y2 - y1, x2 - x1), head = Math.min(10, Math.hypot(x2 - x1, y2 - y1) / 2);
+        const angle = Math.atan2(y2 - y1, x2 - x1), head = Math.min(9, Math.hypot(x2 - x1, y2 - y1) / 2);
         ctx.strokeStyle = ctx.fillStyle = s.c;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2;
         stroke(x1, y1, x2, y2);
         ctx.beginPath();
         ctx.moveTo(x2, y2);
-        ctx.lineTo(x2 - head * Math.cos(angle - 0.5), y2 - head * Math.sin(angle - 0.5));
-        ctx.lineTo(x2 - head * Math.cos(angle + 0.5), y2 - head * Math.sin(angle + 0.5));
+        ctx.lineTo(x2 - head * Math.cos(angle - 0.45), y2 - head * Math.sin(angle - 0.45));
+        ctx.lineTo(x2 - head * Math.cos(angle + 0.45), y2 - head * Math.sin(angle + 0.45));
         ctx.fill();
-        if (s.label) { ctx.font = "600 13px system-ui"; ctx.fillText(s.label, x2 + 6, y2 - 6); }
+        if (s.label) { ctx.font = `500 12px ${sans}`; ctx.fillText(s.label, x2 + 7, y2 - 6); }
       } else {
-        ctx.fillStyle = s.c ?? "#cbd5e1";
-        ctx.font = `600 ${s.size ?? 12}px system-ui`;
+        ctx.fillStyle = s.c ?? "#3f3f3b";
+        ctx.font = s.size ? `500 ${s.size}px ${sans}` : `11px ${mono}`;
         ctx.textAlign = "center";
         ctx.fillText(s.text, px(s.at[0]), py(s.at[1]));
         ctx.textAlign = "start";
@@ -164,18 +206,19 @@ export default function Stage({ view, shapes, equal, grid = true, className = "h
   const release = (e: React.PointerEvent) => pointers.current.delete(e.pointerId);
 
   return (
-    <div className="relative">
-      <canvas ref={ref} className={`${className} w-full rounded-2xl border border-white/10 bg-slate-950/70 ${interactive ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
+    <div className="crop bg-white">
+      <canvas ref={ref} className={`${className} block w-full ${interactive ? "cursor-grab touch-none active:cursor-grabbing" : ""}`}
         onPointerDown={(e) => {
           if (!interactive) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }}
         onPointerMove={move} onPointerUp={release} onPointerCancel={release} />
+      {onViewChange && grid && <Crosshair view={shown} />}
       {onViewChange && (
-        <div className="absolute right-3 top-3 flex gap-1">
-          <button aria-label="Zoom in" onClick={() => zoom(1 / 1.4)}>＋</button>
-          <button aria-label="Zoom out" onClick={() => zoom(1.4)}>－</button>
+        <div className="absolute right-2 top-2 flex">
+          <button aria-label="Zoom in" className="h-8 w-8 p-0! font-mono" onClick={() => zoom(1 / 1.4)}>+</button>
+          <button aria-label="Zoom out" className="-ml-px h-8 w-8 p-0! font-mono" onClick={() => zoom(1.4)}>−</button>
         </div>
       )}
     </div>

@@ -22,7 +22,7 @@ function draw(item: ReturnType<typeof relation>, v: View, color: string): Shape[
       const x = v.xMin + (i + 0.5) * dx, y = v.yMin + (j + 0.5) * dy;
       if (item.test(x, y)) segs.push([x - dx / 2, y, x + dx / 2, y]);
     }
-  return [{ k: "segs", segs, c: `${color}40`, w: 3 }, edge];
+  return [{ k: "segs", segs, c: `${color}30`, w: 3 }, edge];
 }
 
 export default function Plotter() {
@@ -65,66 +65,95 @@ export default function Plotter() {
   }
 
   return (
-    <div className="space-y-4">
+    <article className="rise py-8">
       <header>
-        <h2 className="text-2xl font-bold md:text-3xl">Free plotter</h2>
-        <p className="text-slate-400">Type functions, curves like x² + y² = 25, polar r = …, or inequalities. Extra letters become sliders.</p>
+        <p className="label">Plotter</p>
+        <h1 className="mt-2 font-serif text-4xl leading-[1.05] tracking-tight md:text-5xl">Plot anything</h1>
+        <p className="mt-3 max-w-2xl font-serif text-lg leading-snug text-mute md:text-xl">
+          Functions, curves like x² + y² = 25, polar r = …, or inequalities. Extra letters become sliders.
+        </p>
       </header>
-      <Stage view={view} equal onViewChange={setView}
-        shapes={(shown) => parsed.flatMap((p, i) => (p.item ? draw(p.item, shown, palette[i % palette.length]) : []))} />
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <div className="card space-y-2 p-4">
-          {equations.map((text, i) => (
-            <div key={i}>
-              <div className="flex items-center gap-2">
-                <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: palette[i % palette.length] }} />
-                <input value={text} aria-label={`Equation ${i + 1}`} placeholder="y = x^2" spellCheck={false} autoCapitalize="off" className="field font-mono"
-                  onChange={(e) => setEquations(equations.map((old, j) => (j === i ? e.target.value : old)))} />
-                <button aria-label={`Remove equation ${i + 1}`} onClick={() => setEquations(equations.filter((_, j) => j !== i))}>✕</button>
+      <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <figure>
+          <Stage view={view} equal onViewChange={setView} className="h-[60vh] min-h-80"
+            shapes={(shown) => parsed.flatMap((p, i) => (p.item ? draw(p.item, shown, palette[i % palette.length]) : []))} />
+          <figcaption className="label mt-2 flex justify-between gap-4">
+            <span>Your figure</span>
+            <span className="text-right">Drag to pan · scroll or pinch to zoom</span>
+          </figcaption>
+        </figure>
+
+        <aside className="space-y-8">
+          <section>
+            <h2 className="kicker">Equations</h2>
+            <div className="mt-3 space-y-2">
+              {equations.map((text, i) => (
+                <div key={i}>
+                  <div className="flex items-center gap-2">
+                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: palette[i % palette.length] }} />
+                    <input value={text} aria-label={`Equation ${i + 1}`} placeholder="y = x^2" spellCheck={false} autoCapitalize="off" className="field font-mono text-sm!"
+                      onChange={(e) => setEquations(equations.map((old, j) => (j === i ? e.target.value : old)))} />
+                    <button aria-label={`Remove equation ${i + 1}`} className="h-[38px] w-[38px] shrink-0 p-0!" onClick={() => setEquations(equations.filter((_, j) => j !== i))}>×</button>
+                  </div>
+                  {parsed[i].error && <p className="ml-5 mt-1 text-sm text-red-700">{parsed[i].error}</p>}
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button className="border-ink! bg-ink! text-white! hover:bg-white! hover:text-ink!" onClick={() => setEquations([...equations, ""])}>Add equation</button>
+              <button onClick={() => setView(home)}>Reset view</button>
+            </div>
+          </section>
+
+          {names.length > 0 && (
+            <section>
+              <h2 className="kicker">Sliders</h2>
+              <div className="mt-3 space-y-1">
+                {names.map((n) => (
+                  <label key={n} className="block">
+                    <span className="flex justify-between font-mono text-xs"><span>{n}</span><span className="tabular-nums">{sliders[n] ?? 1}</span></span>
+                    <input type="range" min={-10} max={10} step={0.1} value={sliders[n] ?? 1} onChange={(e) => setSliders({ ...sliders, [n]: Number(e.target.value) })} />
+                  </label>
+                ))}
               </div>
-              {parsed[i].error && <p className="ml-6 text-sm text-rose-400">{parsed[i].error}</p>}
-            </div>
-          ))}
-          <div className="flex flex-wrap gap-2">
-            <button onClick={() => setEquations([...equations, ""])}>＋ Add equation</button>
-            <button onClick={() => setView(home)}>Reset view</button>
-          </div>
-          {names.map((n) => (
-            <label key={n} className="flex items-center gap-3 font-mono text-sm">
-              <span className="w-20">{n} = {sliders[n] ?? 1}</span>
-              <input type="range" min={-10} max={10} step={0.1} value={sliders[n] ?? 1} onChange={(e) => setSliders({ ...sliders, [n]: Number(e.target.value) })} />
-            </label>
-          ))}
-          <p className="pt-2 text-xs text-slate-500">Try one:</p>
-          <div className="flex flex-wrap gap-2">
-            {examples.map((x) => <button key={x} className="font-mono text-xs!" onClick={() => setEquations([...equations.filter((e) => e.trim()), x])}>{x}</button>)}
-          </div>
-        </div>
+            </section>
+          )}
 
-        <div className="card space-y-2 p-4">
-          <h3 className="font-semibold">Saved projects</h3>
-          <p className="text-sm text-slate-500">Saved in this browser only.</p>
-          <form className="flex gap-2" onSubmit={(e) => {
-            e.preventDefault();
-            if (name.trim()) store({ ...projects, [name.trim()]: equations });
-          }}>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Project name" className="field" />
-            <button>Save</button>
-          </form>
-          {Object.keys(projects).map((key) => (
-            <div key={key} className="flex gap-2">
-              <button className="flex-1 text-left" onClick={() => { setEquations(projects[key]); setName(key); }}>{key}</button>
-              <button aria-label={`Delete ${key}`} onClick={() => {
-                if (!confirm(`Delete "${key}"?`)) return;
-                const { [key]: _, ...rest } = projects;
-                store(rest);
-              }}>✕</button>
+          <section>
+            <h2 className="kicker">Try one</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {examples.map((x) => <button key={x} className="font-mono text-xs!" onClick={() => setEquations([...equations.filter((e) => e.trim()), x])}>{x}</button>)}
             </div>
-          ))}
-          {message && <p className="text-sm text-rose-400">{message}</p>}
-        </div>
+          </section>
+
+          <section>
+            <h2 className="kicker">Saved projects</h2>
+            <p className="mt-2 text-sm text-mute">Saved in this browser only.</p>
+            <form className="mt-3 flex gap-2" onSubmit={(e) => {
+              e.preventDefault();
+              if (name.trim()) store({ ...projects, [name.trim()]: equations });
+            }}>
+              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Project name" className="field text-sm!" />
+              <button>Save</button>
+            </form>
+            <div className="mt-2">
+              {Object.keys(projects).map((key) => (
+                <div key={key} className="flex items-center justify-between gap-2 border-b border-rule py-1">
+                  <button className="flex-1 border-0! px-0! text-left font-serif text-lg! font-normal! hover:bg-transparent! hover:text-ink! hover:underline"
+                    onClick={() => { setEquations(projects[key]); setName(key); }}>{key}</button>
+                  <button aria-label={`Delete ${key}`} className="border-0! text-mute!" onClick={() => {
+                    if (!confirm(`Delete "${key}"?`)) return;
+                    const { [key]: _, ...rest } = projects;
+                    store(rest);
+                  }}>×</button>
+                </div>
+              ))}
+            </div>
+            {message && <p className="mt-2 text-sm text-red-700">{message}</p>}
+          </section>
+        </aside>
       </div>
-    </div>
+    </article>
   );
 }

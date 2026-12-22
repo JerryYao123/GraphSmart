@@ -20,20 +20,20 @@ const block = (x: number, y: number, w: number, h: number, c: string = C.blue): 
 const force = (from: Pt, dx: number, dy: number, label: string, c: string): Shape[] =>
   Math.hypot(dx, dy) < 0.05 ? [] : [{ k: "arrow", from, to: [from[0] + dx, from[1] + dy], c, label }];
 const spring = (x0: number, x1: number, y: number): Shape => ({
-  k: "line", c: C.white, pts: range(41).map((i): Pt => [x0 + ((x1 - x0) * i) / 40, y + (i % 40 && i % 2 ? (i % 4 === 1 ? 0.25 : -0.25) : 0)]),
+  k: "line", c: C.ink, pts: range(41).map((i): Pt => [x0 + ((x1 - x0) * i) / 40, y + (i % 40 && i % 2 ? (i % 4 === 1 ? 0.25 : -0.25) : 0)]),
 });
 
 export const physicsPresets: Preset[] = [
   // Motion
   {
     id: "speed", group: K, name: "Speed: d = v·t", formula: "d = v · t", about: "Constant speed gives a straight distance–time graph.",
-    params: [P("v", "Speed (m/s)", 1, 30, 10, 0.5), P("T", "Time (s)", 1, 20, 8, 0.5)], view: box(-2, 22, -3, 5), grid: false,
+    params: [P("v", "Speed (m/s)", 1, 30, 10, 0.5), P("T", "Time (s)", 1, 20, 8, 0.5)], view: box(-2, 22, -3, 5), equal: true, grid: false,
     duration: (p) => p.T,
     build: ({ v, T }, t) => {
       const x = (20 * t) / T;
       return {
-        shapes: [seg([-1, 0], [21, 0], C.white), ...range(11).map((i): Shape => ({ k: "text", at: [i * 2, -1], text: `${fmt((v * T * i) / 10, 3)} m` })),
-          block(x, 0.35, 1.4, 0.8), circle(x - 0.45, 0.3, 0.28, C.white), circle(x + 0.45, 0.3, 0.28, C.white), ...force([x + 0.8, 0.8], v / 10, 0, "v", C.amber)],
+        shapes: [seg([-1, 0], [21, 0], C.ink), ...range(11).map((i): Shape => ({ k: "text", at: [i * 2, -1], text: `${fmt((v * T * i) / 10, 3)} m` })),
+          block(x, 0.6, 2.8, 1.4), circle(x - 0.85, 0.5, 0.5, C.ink, "#ffffff"), circle(x + 0.85, 0.5, 0.5, C.ink, "#ffffff"), ...force([x + 1.6, 1.3], v / 10, 0, "v", C.amber)],
         stats: [["Time", `${t.toFixed(2)} s`], ["Distance", `${(v * t).toFixed(1)} m`], ["Total", `${fmt(v * T)} m`]],
         charts: [graph("Distance (m) vs time (s)", (s) => v * s, T, t), graph("Speed (m/s) vs time (s)", () => v, T, t, C.pink)],
       };
@@ -42,14 +42,14 @@ export const physicsPresets: Preset[] = [
   {
     id: "acceleration", group: K, name: "Constant acceleration", formula: "x = v₀t + ½at²", about: "The kinematics equations. A negative a means braking or reversing.",
     params: [P("v", "Initial velocity (m/s)", -20, 20, 2, 0.5), P("a", "Acceleration (m/s²)", -10, 10, 3, 0.5), P("T", "Time (s)", 1, 10, 5, 0.5)],
-    view: box(-12, 12, -3, 5), grid: false, duration: (p) => p.T,
+    view: box(-12, 12, -3, 5), equal: true, grid: false, duration: (p) => p.T,
     build: ({ v, a, T }, t) => {
       const x = (s: number) => v * s + (a * s * s) / 2;
       const scale = 10 / max(1, ...range(51).map((i) => abs(x((T * i) / 50))));
       const at = x(t) * scale;
       return {
-        shapes: [seg([-11, 0], [11, 0], C.white), seg([0, -0.5], [0, 0.5], C.amber), { k: "text", at: [0, -1.2], text: "start" },
-          block(at, 0.05, 1.3, 0.9), ...force([at, 1.4], (v + a * t) / 8, 0, "v", C.green), ...force([at, 2.4], a / 3, 0, "a", C.pink)],
+        shapes: [seg([-11, 0], [11, 0], C.ink), seg([0, -0.5], [0, 0.5], C.amber), { k: "text", at: [0, -1.2], text: "start" },
+          block(at, 0.05, 2.2, 1.6), ...force([at, 2.3], (v + a * t) / 8, 0, "v", C.green), ...force([at, 3.4], a / 3, 0, "a", C.pink)],
         stats: [["Position", `${x(t).toFixed(2)} m`], ["Velocity", `${(v + a * t).toFixed(2)} m/s`], ["Time", `${t.toFixed(2)} s`]],
         charts: [graph("Position (m)", x, T, t), graph("Velocity (m/s)", (s) => v + a * s, T, t, C.green)],
       };
@@ -62,7 +62,7 @@ export const physicsPresets: Preset[] = [
     build: ({ h, g }, t) => {
       const y = max(0, h - (g * t * t) / 2), T = sqrt((2 * h) / g);
       return {
-        shapes: [seg([-h, 0], [h, 0], C.white), circle(0, y + h * 0.025, h * 0.025, C.amber, C.amber), ...force([0, y], 0, -g * t * h * 0.006, "v", C.green)],
+        shapes: [seg([-h, 0], [h, 0], C.ink), circle(0, y + h * 0.025, h * 0.025, C.amber, C.amber), ...force([0, y], 0, -g * t * h * 0.006, "v", C.green)],
         stats: [["Fall time", `${T.toFixed(2)} s`], ["Impact speed", `${(g * T).toFixed(1)} m/s`], ["Height now", `${y.toFixed(1)} m`]],
         charts: [graph("Height (m)", (s) => h - (g * s * s) / 2, T, t), graph("Speed (m/s)", (s) => g * s, T, t, C.green)],
       };
@@ -81,7 +81,7 @@ export const physicsPresets: Preset[] = [
       const at = (s: number): Pt => [m.position(s).x, m.position(s).y];
       const scale = max(m.range, m.maxHeight, 5) / v / 8;
       return {
-        shapes: [seg([0, 0], [0, h], C.white, false, 4), param(at, 0, m.flightTime, C.dim), param(at, 0, t, C.blue), { k: "dot", at: at(t), c: C.amber, r: 8 },
+        shapes: [seg([0, 0], [0, h], C.ink, false, 4), param(at, 0, m.flightTime, C.dim), param(at, 0, t, C.blue), { k: "dot", at: at(t), c: C.amber, r: 8 },
           ...force(at(t), v * cos(rad(a)) * scale, 0, "vx", C.green), ...force(at(t), 0, (v * sin(rad(a)) - g * t) * scale, "vy", C.pink)],
         stats: [["Range", `${m.range.toFixed(1)} m`], ["Max height", `${m.maxHeight.toFixed(1)} m`], ["Flight time", `${m.flightTime.toFixed(2)} s`]],
       };
@@ -144,7 +144,7 @@ export const physicsPresets: Preset[] = [
       const shown = hit < 0 ? path : path.slice(0, hit + 1);
       const s = shown[min(shown.length - 1, Math.round(t / 0.02))];
       return {
-        shapes: [circle(0, 0, 0.2, C.amber, C.amber), { k: "line", c: C.blue, pts: shown.map((q): Pt => [q[0], q[1]]) }, { k: "dot", at: [s[0], s[1]], c: C.white, r: 7 }],
+        shapes: [circle(0, 0, 0.2, C.amber, C.amber), { k: "line", c: C.blue, pts: shown.map((q): Pt => [q[0], q[1]]) }, { k: "dot", at: [s[0], s[1]], c: C.ink, r: 7 }],
         stats: [["Distance", fmt(Math.hypot(s[0], s[1]), 3)], ["Speed", fmt(Math.hypot(s[2], s[3]), 3)], ["Orbit", v >= Math.SQRT2 ? "escape" : abs(v - 1) < 0.005 ? "circle" : "ellipse"]],
       };
     },
@@ -153,11 +153,11 @@ export const physicsPresets: Preset[] = [
   // Forces
   {
     id: "newton", group: F, name: "Newton's second law", formula: "F = ma", about: "More force, more acceleration. More mass, less.",
-    params: [P("F", "Force (N)", -50, 50, 20, 1), P("m", "Mass (kg)", 1, 20, 5, 0.5)], view: box(-12, 12, -4, 6), grid: false, duration: () => 4,
+    params: [P("F", "Force (N)", -50, 50, 20, 1), P("m", "Mass (kg)", 1, 20, 5, 0.5)], view: box(-12, 12, -4, 6), equal: true, grid: false, duration: () => 4,
     build: ({ F, m }, t) => {
-      const a = F / m, x = (10 * a * t * t) / 2 / max(1, abs(a) * 8), w = 1 + m / 10;
+      const a = F / m, x = (10 * a * t * t) / 2 / max(1, abs(a) * 8), w = 1.5 + m / 6;
       return {
-        shapes: [seg([-12, 0], [12, 0], C.white), block(x, 0, w, w), { k: "text", at: [x, w / 2], text: `${m} kg` }, ...force([x, w + 0.6], F / 10, 0, "F", C.pink)],
+        shapes: [seg([-12, 0], [12, 0], C.ink), block(x, 0, w, w), { k: "text", at: [x, w / 2], text: `${m} kg` }, ...force([x, w + 0.6], F / 10, 0, "F", C.pink)],
         stats: [["Acceleration", `${fmt(a)} m/s²`], ["Velocity", `${fmt(a * t, 3)} m/s`]],
         charts: [graph("Velocity (m/s)", (s) => a * s, 4, t)],
       };
@@ -175,7 +175,7 @@ export const physicsPresets: Preset[] = [
       const scale = 4 / max(p.m * g, abs(p.F), f.normal);
       const arrow = (n: number, s: number, label: string, c: string) => force(mid, (n * cos(a) - s * sin(a)) * scale, (n * sin(a) + s * cos(a)) * scale, label, c);
       return {
-        shapes: [{ k: "line", c: C.white, fill: "#33415566", pts: [along(-9, 0), along(9, 0), [along(9, 0)[0], along(-9, 0)[1]], along(-9, 0)] },
+        shapes: [{ k: "line", c: C.ink, fill: "#1414140d", pts: [along(-9, 0), along(9, 0), [along(9, 0)[0], along(-9, 0)[1]], along(-9, 0)] },
           { k: "line", c: C.blue, fill: `${C.blue}55`, pts: [along(u - 1, 0), along(u + 1, 0), along(u + 1, 2), along(u - 1, 2), along(u - 1, 0)] },
           ...arrow(p.F, 0, "push", C.amber), ...arrow(f.friction, 0, "friction", C.red), ...arrow(0, f.normal, "N", C.green),
           ...force(mid, 0, -p.m * g * scale, "mg", C.violet)],
@@ -192,7 +192,7 @@ export const physicsPresets: Preset[] = [
       const l = m * g * a, r = n * g * b, tilt = max(-0.25, min(0.25, (l - r) / 300));
       const on = (d: number): Pt => [d * cos(tilt), d * sin(tilt)];
       return {
-        shapes: [{ k: "line", c: C.amber, fill: `${C.amber}55`, pts: [[0, 0], [-0.8, -1.5], [0.8, -1.5], [0, 0]] }, seg(on(-5.5), on(5.5), C.white, false, 6),
+        shapes: [{ k: "line", c: C.amber, fill: `${C.amber}55`, pts: [[0, 0], [-0.8, -1.5], [0.8, -1.5], [0, 0]] }, seg(on(-5.5), on(5.5), C.ink, false, 6),
           circle(on(-a)[0], on(-a)[1] + 0.3 + m / 40, 0.3 + m / 40, C.blue, `${C.blue}88`), circle(on(b)[0], on(b)[1] + 0.3 + n / 40, 0.3 + n / 40, C.pink, `${C.pink}88`)],
         stats: [["Left torque", `${l.toFixed(1)} N·m`], ["Right torque", `${r.toFixed(1)} N·m`], ["Result", abs(l - r) < 0.5 ? "balanced" : l > r ? "tips left" : "tips right"]],
       };
@@ -208,7 +208,7 @@ export const physicsPresets: Preset[] = [
       const [q, w] = states[min(750, Math.round(t / 0.02))];
       const y = R * (1 - cos(q)), ke = (R * w) ** 2 / 2, pe = g * y, total = g * h;
       return {
-        shapes: [param((u) => [R * sin(u), R * (1 - cos(u))], -1.5, 1.5, C.white), circle(R * sin(q) * 0.93, R - R * cos(q) * 0.93, 0.4, C.amber, C.amber)],
+        shapes: [param((u) => [R * sin(u), R * (1 - cos(u))], -1.5, 1.5, C.ink), circle(R * sin(q) * 0.93, R - R * cos(q) * 0.93, 0.4, C.amber, C.amber)],
         stats: [["Kinetic", `${((100 * ke) / total).toFixed(0)}%`], ["Potential", `${((100 * pe) / total).toFixed(0)}%`], ["Heat", `${max(0, 100 - (100 * (ke + pe)) / total).toFixed(0)}%`], ["Speed", `${abs(R * w).toFixed(2)} m/s`]],
       };
     },
@@ -216,14 +216,14 @@ export const physicsPresets: Preset[] = [
   {
     id: "collision", group: E, name: "Collisions & momentum", formula: "m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂", about: "e = 1 is perfectly elastic, e = 0 sticks together.",
     params: [P("m", "Mass 1 (kg)", 1, 10, 4, 0.5), P("n", "Mass 2 (kg)", 1, 10, 2, 0.5), P("u", "Velocity 1 (m/s)", 0.5, 8, 4), P("w", "Velocity 2 (m/s)", -8, 0, -1), P("e", "Restitution e", 0, 1, 1, 0.05)],
-    view: box(-14, 14, -3, 5), grid: false, duration: () => 4,
+    view: box(-14, 14, -3, 5), equal: true, grid: false, duration: () => 4,
     build: ({ m, n, u, w, e }, t) => {
       const v1 = (m * u + n * w + n * e * (w - u)) / (m + n), v2 = (m * u + n * w + m * e * (u - w)) / (m + n);
-      const s1 = 0.7 + m / 8, s2 = 0.7 + n / 8, hit = 1.5;
+      const s1 = 1.4 + m / 4, s2 = 1.4 + n / 4, hit = 1.5;
       const x1 = -(s1 / 2) + (t < hit ? u * (t - hit) : v1 * (t - hit)), x2 = s2 / 2 + (t < hit ? w * (t - hit) : v2 * (t - hit));
       const ke = (a: number, b: number) => (m * a * a + n * b * b) / 2;
       return {
-        shapes: [seg([-14, 0], [14, 0], C.white), block(x1, 0, s1, s1), block(x2, 0, s2, s2, C.pink), ...force([x1, s1 + 0.6], (t < hit ? u : v1) / 3, 0, "", C.blue), ...force([x2, s2 + 1.3], (t < hit ? w : v2) / 3, 0, "", C.pink)],
+        shapes: [seg([-14, 0], [14, 0], C.ink), block(x1, 0, s1, s1), block(x2, 0, s2, s2, C.pink), ...force([x1, s1 + 0.6], (t < hit ? u : v1) / 3, 0, "", C.blue), ...force([x2, s2 + 1.3], (t < hit ? w : v2) / 3, 0, "", C.pink)],
         stats: [["v₁ after", `${v1.toFixed(2)} m/s`], ["v₂ after", `${v2.toFixed(2)} m/s`], ["Momentum", `${fmt(m * u + n * w)} kg·m/s`], ["KE lost", `${(ke(u, w) - ke(v1, v2)).toFixed(1)} J`]],
       };
     },
@@ -231,28 +231,28 @@ export const physicsPresets: Preset[] = [
 
   // Oscillations & waves
   {
-    id: "spring", group: O, name: "Spring & damping", formula: "mẍ = −kx − cẋ", about: "Hooke's law. Raise c to damp it out.",
+    id: "spring", group: O, name: "Spring & damping", formula: "m·a = −k·x − c·v", about: "Hooke's law. Raise c to damp it out.",
     params: [P("m", "Mass (kg)", 0.5, 10, 2), P("k", "Stiffness k (N/m)", 1, 100, 30, 1), P("c", "Damping c", 0, 10, 0.5), P("A", "Amplitude (m)", 0.5, 4, 3)],
-    view: box(-7, 6, -2, 3), grid: false, duration: () => 12,
+    view: box(-7, 6, -2, 3), equal: true, grid: false, duration: () => 12,
     build: ({ m, k, c, A }, t) => {
       const states = rk4(([x, v]) => [v, (-k * x - c * v) / m], [A, 0], 0.01, 1200);
       const x = (s: number) => states[min(1200, Math.round(s / 0.01))][0];
       return {
-        shapes: [seg([-6, -1], [-6, 2], C.white, false, 4), seg([-6, 0], [6, 0], C.dim), spring(-6, x(t) - 0.6, 0.6), block(x(t), 0, 1.2, 1.2), seg([0, -0.5], [0, 1.8], C.amber, true)],
+        shapes: [seg([-6, -1], [-6, 2], C.ink, false, 4), seg([-6, 0], [6, 0], C.dim), spring(-6, x(t) - 0.6, 0.6), block(x(t), 0, 1.2, 1.2), seg([0, -0.5], [0, 1.8], C.amber, true)],
         stats: [["Period", `${fmt(2 * PI * sqrt(m / k))} s`], ["Position", `${x(t).toFixed(2)} m`], ["Damping", c * c < 4 * m * k ? "underdamped" : "overdamped"]],
         charts: [graph("Position (m)", x, 12, t)],
       };
     },
   },
   {
-    id: "pendulum", group: O, name: "Pendulum", formula: "θ̈ = −(g/L) sin θ", about: "Large swings take longer than the simple formula predicts.",
+    id: "pendulum", group: O, name: "Pendulum", formula: "α = −(g/L) sin θ", about: "Large swings take longer than the simple formula predicts.",
     params: [P("L", "Length (m)", 0.5, 5, 3), P("a", "Release angle (°)", 1, 175, 40, 1)], view: box(-6, 6, -5.5, 5.5), equal: true, duration: () => 12,
     build: ({ L, a }, t) => {
       const states = rk4(([q, w]) => [w, -(g / L) * sin(q)], [rad(a), 0], 0.01, 1200);
       const angle = (s: number) => states[min(1200, Math.round(s / 0.01))][0];
       const at: Pt = [L * sin(angle(t)), -L * cos(angle(t))];
       return {
-        shapes: [circle(0, 0, L, "#33415588"), seg([0, 0], at, C.white, false, 2), circle(at[0], at[1], 0.3, C.amber, C.amber)],
+        shapes: [circle(0, 0, L, "#d6d6d0"), seg([0, 0], at, C.ink, false, 2), circle(at[0], at[1], 0.3, C.amber, C.amber)],
         stats: [["Small-angle period", `${fmt(2 * PI * sqrt(L / g))} s`], ["Angle", `${((angle(t) * 180) / PI).toFixed(1)}°`]],
         charts: [graph("Angle (°)", (s) => (angle(s) * 180) / PI, 12, t)],
       };
@@ -316,7 +316,7 @@ export const physicsPresets: Preset[] = [
         return Number.isFinite(slope) ? [seg([-d, h], [0, y], C.amber), seg([0, y], [13, y + slope * 13], C.amber), ...(di < 0 ? [seg([0, y], [di, hi], C.dim, true)] : [])] : [];
       };
       return {
-        shapes: [seg([-13, 0], [13, 0], C.dim), seg([0, -4.5], [0, 4.5], C.blue, false, 4), { k: "dot", at: [f, 0], c: C.white }, { k: "dot", at: [-f, 0], c: C.white },
+        shapes: [seg([-13, 0], [13, 0], C.dim), seg([0, -4.5], [0, 4.5], C.blue, false, 4), { k: "dot", at: [f, 0], c: C.ink }, { k: "dot", at: [-f, 0], c: C.ink },
           { k: "arrow", from: [-d, 0], to: [-d, h], c: C.green, label: "object" }, ...(Number.isFinite(hi) ? [{ k: "arrow" as const, from: [di, 0] as Pt, to: [di, hi] as Pt, c: C.pink, label: "image" }] : []), ...ray(h), ...ray(0)],
         stats: [["Image distance", fmt(di)], ["Magnification", fmt(-di / d)], ["Image", !Number.isFinite(di) ? "at infinity" : di > 0 ? "real, inverted" : "virtual, upright"]],
       };
@@ -415,7 +415,7 @@ export const physicsPresets: Preset[] = [
       const left = 0.5 ** (t / h);
       return {
         // A fixed scramble of 0..399 decides which atom goes next
-        shapes: range(400).map((i): Shape => ({ k: "dot", at: [(i % 20) - 9.5, (Math.floor(i / 20) - 9.5) * 0.65], c: ((i * 147) % 400) / 400 < left ? C.green : "#334155", r: 4 })),
+        shapes: range(400).map((i): Shape => ({ k: "dot", at: [(i % 20) - 9.5, (Math.floor(i / 20) - 9.5) * 0.65], c: ((i * 147) % 400) / 400 < left ? C.green : "#e2e2dc", r: 4 })),
         stats: [["Remaining", `${(left * 100).toFixed(1)}%`], ["Half-lives", (t / h).toFixed(2)]],
         charts: [graph("Fraction remaining", (s) => 0.5 ** (s / h), h * 5, t, C.green)],
       };
@@ -431,7 +431,7 @@ export const physicsPresets: Preset[] = [
       };
       const peak = 2898 / T;
       return {
-        shapes: [rect(0.38, 0, 0.37, 105, "transparent", "#ffffff14"), { k: "text", at: [0.565, 104], text: "visible" }, curve((x) => planck(x, 5772), 0.05, 3, C.dim), curve((x) => planck(x), 0.05, 3, C.amber), seg([peak, 0], [peak, planck(peak)], C.pink, true)],
+        shapes: [rect(0.38, 0, 0.37, 105, "transparent", "#1414140d"), { k: "text", at: [0.565, 104], text: "visible" }, curve((x) => planck(x, 5772), 0.05, 3, C.dim), curve((x) => planck(x), 0.05, 3, C.amber), seg([peak, 0], [peak, planck(peak)], C.pink, true)],
         stats: [["Peak wavelength", `${(peak * 1000).toFixed(0)} nm`], ["Power", `${fmt((5.67e-8 * T ** 4) / 1e6)} MW/m²`]],
       };
     },

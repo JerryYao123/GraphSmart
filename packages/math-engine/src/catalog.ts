@@ -33,7 +33,7 @@ function surface(id: string, name: string, formula: string, about: string, f: (x
       return {
         shapes: faces.map(({ q, z }): Shape => {
           const hue = 260 - Math.max(-1, Math.min(1, z / 1.6)) * 110;
-          return { k: "line", pts: [...q.map((v) => v.at), q[0].at], w: 0.6, c: `hsl(${hue} 90% 70%)`, fill: `hsl(${hue} 65% 25%)` };
+          return { k: "line", pts: [...q.map((v) => v.at), q[0].at], w: 0.7, c: `hsl(${hue} 55% 46%)`, fill: `hsl(${hue} 85% 94%)` };
         }),
       };
     },
@@ -47,8 +47,8 @@ export const mathPresets: Preset[] = [
     params: [P("a", "Start", -10, 10, 3, 1), P("b", "Jump", -10, 10, 5, 1)], view: box(-21, 21, -6, 8), grid: false,
     build: ({ a, b }) => ({
       shapes: [
-        seg([-20, 0], [20, 0], C.white),
-        ...range(41).flatMap((i): Shape[] => [seg([i - 20, -0.3], [i - 20, 0.3], C.white), { k: "text", at: [i - 20, -1.2], text: i % 5 ? "" : String(i - 20) }]),
+        seg([-20, 0], [20, 0], C.ink),
+        ...range(41).flatMap((i): Shape[] => [seg([i - 20, -0.3], [i - 20, 0.3], C.ink), { k: "text", at: [i - 20, -1.2], text: i % 5 ? "" : String(i - 20) }]),
         param((s) => [a + b * s, abs(b) * 0.4 * sin(PI * s)], 0, 1, C.amber),
         { k: "dot", at: [a, 0], c: C.blue, r: 7 }, { k: "dot", at: [a + b, 0], c: C.pink, r: 7 },
       ],
@@ -74,7 +74,7 @@ export const mathPresets: Preset[] = [
         shapes: range(shown).flatMap((w) => {
           const cx = (w % cols - (cols - 1) / 2) * r * 2.15, cy = ((rows - 1) / 2 - Math.floor(w / cols)) * r * 2.15;
           return range(d).map((i): Shape => ({
-            k: "line", c: C.white, fill: w * d + i < n ? `${C.violet}cc` : "#1e293b",
+            k: "line", c: C.ink, fill: w * d + i < n ? `${C.violet}cc` : "#f1f1ec",
             pts: [[cx, cy], ...range(21).map((s): Pt => {
               const a = PI / 2 - (2 * PI * (i + s / 20)) / d;
               return [cx + r * cos(a), cy + r * sin(a)];
@@ -107,7 +107,7 @@ export const mathPresets: Preset[] = [
         shapes: range(4).map((i): Shape => {
           const from = start, share = p[`v${i}`] / total;
           start += share;
-          return { k: "line", c: "#0f172a", fill: palette[i], pts: [[0, 0], ...range(61).map((s): Pt => {
+          return { k: "line", c: "#ffffff", fill: palette[i], pts: [[0, 0], ...range(61).map((s): Pt => {
             const a = PI / 2 - 2 * PI * (from + (share * s) / 60);
             return [2.5 * cos(a), 2.5 * sin(a)];
           }), [0, 0]] };
@@ -141,7 +141,7 @@ export const mathPresets: Preset[] = [
       shapes: [
         rect(0, -b, b, b, C.blue, `${C.blue}44`), rect(-a, 0, a, a, C.pink, `${C.pink}44`),
         { k: "line", c: C.amber, fill: `${C.amber}44`, pts: [[b, 0], [0, a], [a, a + b], [a + b, b], [b, 0]] },
-        { k: "line", c: C.white, pts: [[0, 0], [b, 0], [0, a], [0, 0]] },
+        { k: "line", c: C.ink, pts: [[0, 0], [b, 0], [0, a], [0, 0]] },
         { k: "text", at: [b / 2, -b / 2], text: "b²", size: 20 }, { k: "text", at: [-a / 2, a / 2], text: "a²", size: 20 },
         { k: "text", at: [(a + b) / 2, (a + b) / 2], text: "c²", size: 20 },
       ],
@@ -176,7 +176,7 @@ export const mathPresets: Preset[] = [
     id: "unit-circle", group: H, name: "Unit circle", formula: "(cos θ, sin θ)", about: "Watch the sine wave unroll from the circle.",
     params: [], view: box(-2.5, 7.5, -2.2, 2.2), equal: true, duration: () => 2 * PI,
     build: (_p, t) => ({
-      shapes: [circle(-1.2, 0, 1, C.white), curve((x) => sin(x), 0, t, C.pink), curve((x) => sin(x), t, 2 * PI, C.dim),
+      shapes: [circle(-1.2, 0, 1, C.ink), curve((x) => sin(x), 0, t, C.pink), curve((x) => sin(x), t, 2 * PI, C.dim),
         seg([-1.2, 0], [-1.2 + cos(t), sin(t)], C.amber, false, 3), seg([-1.2 + cos(t), 0], [-1.2 + cos(t), sin(t)], C.pink, false, 3),
         seg([-1.2, 0], [-1.2 + cos(t), 0], C.blue, false, 3), seg([-1.2 + cos(t), sin(t)], [t, sin(t)], C.dim, true),
         { k: "dot", at: [-1.2 + cos(t), sin(t)], c: C.amber }, { k: "dot", at: [t, sin(t)], c: C.pink }],
@@ -233,7 +233,7 @@ export const mathPresets: Preset[] = [
     id: "limit", group: K, name: "Limits", formula: "lim sin(x)/x = 1", about: "Slide towards 0. The function is undefined there, yet the limit exists.",
     params: [P("h", "Distance from 0", 0.001, 6, 3, 0.001)], view: box(-10, 10, -0.5, 1.5),
     build: ({ h }, _t, v) => ({
-      shapes: [curve((x) => sin(x) / x, v.xMin, v.xMax), { k: "dot", at: [h, sin(h) / h], c: C.amber }, { k: "dot", at: [-h, sin(h) / h], c: C.pink }, circle(0, 1, 0.12, C.white)],
+      shapes: [curve((x) => sin(x) / x, v.xMin, v.xMax), { k: "dot", at: [h, sin(h) / h], c: C.amber }, { k: "dot", at: [-h, sin(h) / h], c: C.pink }, circle(0, 1, 0.12, C.ink)],
       stats: [["x", `±${fmt(h)}`], ["sin(x)/x", (sin(h) / h).toFixed(7)]],
     }),
   },
@@ -300,7 +300,7 @@ export const mathPresets: Preset[] = [
     build: ({ a }) => ({
       shapes: range(13).flatMap((i) => range(13).map((j): Shape => {
         const x = i - 6, y = j - 6, u = -y + a * x, w = x + a * y, m = Math.hypot(u, w) || 1;
-        return { k: "arrow", from: [x, y], to: [x + (0.7 * u) / m, y + (0.7 * w) / m], c: `hsl(${210 + m * 15} 90% 65%)` };
+        return { k: "arrow", from: [x, y], to: [x + (0.7 * u) / m, y + (0.7 * w) / m], c: `hsl(${210 + m * 15} 75% 45%)` };
       })),
       stats: [["Divergence", fmt(2 * a)], ["Curl", "2"]],
     }),

@@ -41,6 +41,15 @@ The homework scanner (`#scan`) and the Companion call Anthropic's API straight f
 
 For a new season, change `season` in `packages/shared/src/vex.ts`. GitHub pauses scheduled workflows after 60 days without a commit.
 
+## Private stocks section
+
+`#stocks` is a practice-investing area with real prices and pretend money. It opens with a shared code.
+
+- On GitHub, under Settings > Secrets and variables > Actions, save `STOCKS_CODE` (12 characters or more; a few random words is best). `STOCKS_NOTES` (text shown to members) and `STOCKS_WATCHLIST` (such as `AAPL, MSFT`) are optional. Then run the deploy workflow. Changing the code locks out everyone who has only the old one.
+- `scripts/stocks-lock.mjs` encrypts the notes and watchlist with the code. This source code is public, so the code protects those two things, not the existence or workings of the section.
+- Prices come from Twelve Data with each member's own free key, kept in their browser. Its free licence doesn't cover showing one key's data to other people, so don't put a shared key in the site.
+- Practice accounts live in each browser. A stock split isn't applied to shares already bought.
+
 ## The Companion
 
 Typing `20850` into the Speed Trig answer bar opens an AI companion. With an Anthropic key connected, Claude answers. Without one, it can run a small open model (Qwen3.5-2B, about 1.1 GB, downloaded once from Hugging Face) in the browser with WebGPU, so questions never leave the device. Unit-circle values in its answers come from `packages/math-engine`, not from the model. The on-device model needs a browser with WebGPU.

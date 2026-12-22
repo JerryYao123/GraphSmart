@@ -17,6 +17,7 @@ import { Chip, Icon, Logo } from "./ui";
 const Scan = dynamic(() => import("./scan"), { ssr: false });
 const Plotter = dynamic(() => import("./plotter"), { ssr: false });
 const Robotics = dynamic(() => import("./robotics"), { ssr: false });
+const Stocks = dynamic(() => import("./stocks"), { ssr: false });
 const Calculator = dynamic(() => import("./calculator"), { ssr: false });
 
 const libraries: Record<string, Preset[]> = { math: mathPresets, physics: physicsPresets };
@@ -274,7 +275,7 @@ export default function Home() {
               </nav>
             </div>
           </div>
-        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "calc" ? <Calculator /> : section === "robotics" ? <Robotics tab={id} /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
+        ) : section === "trig" ? <TrigTool /> : section === "plot" ? <Plotter key={id} start={plot} /> : section === "calc" ? <Calculator /> : section === "stocks" ? <Stocks /> : section === "robotics" ? <Robotics tab={id} /> : section === "scan" ? <Scan /> : section === "data" ? <DataTool /> : (
           <div className="rise space-y-4 pb-10">
             <section className="px-1 py-10 text-center sm:py-14">
               <h1 className="text-balance text-4xl font-semibold tracking-tight text-brand sm:text-5xl">What are we graphing today?</h1>
@@ -341,7 +342,10 @@ export default function Home() {
 
       {section !== "plot" && section !== "calc" && <footer className="label flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-rule px-1 py-5">
         <span>Graphs and simulations run in your browser</span>
-        <a href="https://github.com/JerryYao123/GraphSmart" className="hover:text-ink">Source on GitHub</a>
+        <span className="flex gap-5">
+          <a href="#stocks" className="flex items-center gap-1 hover:text-ink"><Icon name="lock" className="h-3.5 w-3.5" />Members</a>
+          <a href="https://github.com/JerryYao123/GraphSmart" className="hover:text-ink">Source on GitHub</a>
+        </span>
       </footer>}
 
       <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-8 border-t border-rule bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden">

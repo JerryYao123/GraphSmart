@@ -26,6 +26,11 @@ jobs:
       - run: node scripts/vex-events.mjs
         env:
           VEX_EVENTS_TOKEN: ${{ secrets.VEX_EVENTS_TOKEN }}
+      - run: node scripts/stocks-lock.mjs
+        env:
+          STOCKS_CODE: ${{ secrets.STOCKS_CODE }}
+          STOCKS_NOTES: ${{ secrets.STOCKS_NOTES }}
+          STOCKS_WATCHLIST: ${{ secrets.STOCKS_WATCHLIST }}
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}

@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+input, textarea { @apply w-full rounded border border-slate-300 bg-white px-3 py-2 text-base; }
+button { @apply cursor-pointer rounded bg-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-300; }

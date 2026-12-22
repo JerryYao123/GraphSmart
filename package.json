@@ -1,0 +1,11 @@
+{
+  "name": "graphsmart",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "test": "node --test tests/*.test.ts"
+  }
+}

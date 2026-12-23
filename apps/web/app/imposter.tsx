@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Newsreader } from "next/font/google";
 import qrcode from "qrcode-generator";
-import { fewest, longestClue, looks, most, mostImposters, type Action, type Clue, type Listing, type View } from "@graphsmart/shared/imposter";
+import { fewest, longestClue, longestGuess, looks, most, mostImposters, type Action, type Clue, type Listing, type View } from "@graphsmart/shared/imposter";
 import { categories } from "@graphsmart/shared/imposter-words";
 import { browse, cleanCode, codeLength, host, join, savedRoom, type Me, type Room, type Snapshot } from "./imposter-room";
 import { Chat } from "./imposter-chat";
@@ -182,8 +182,10 @@ function Lobby({ room, view, code }: { room: Room; view: View; code: string }) {
       {hosting ? (
         <>
           <section className="imposter-panel !pt-0">
+            <Choice name="Game mode" value={s.mode} options={[["classic", "Classic"], ["steal", "Steal the word"]]} onPick={(v) => set({ mode: v })} />
+            {s.mode === "steal" && <p className="-mt-1 pb-3.5 text-sm text-mute">If an imposter types the secret word in the chat, they win on the spot. The words are harder to guess.</p>}
             <Choice name="Who can join" value={s.listed} options={[[true, "Anyone, from the lobby list"], [false, "Only with the code"]]} onPick={(v) => set({ listed: v })} />
-            <Choice name="Chat" value={s.chat} options={[[true, "On"], [false, "Off"]]} onPick={(v) => set({ chat: v })} />
+            {s.mode !== "steal" && <Choice name="Chat" value={s.chat} options={[[true, "On"], [false, "Off"]]} onPick={(v) => set({ chat: v })} />}
             <Choice name="Imposters" value={imposters} options={Array.from({ length: Math.max(limit, 1) }, (_, i): [number, string] => [i + 1, String(i + 1)])} onPick={(v) => set({ imposters: v })} />
             <Choice name="Rounds of clues before each vote" value={s.rounds} options={[1, 2, 3, 4, 5].map((n) => [n, String(n)])} onPick={(v) => set({ rounds: v })} />
             <Choice name="Time for each clue" value={s.seconds} options={[[30, "30s"], [45, "45s"], [60, "60s"], [90, "90s"], [0, "No limit"]]} onPick={(v) => set({ seconds: v })} />
@@ -192,7 +194,7 @@ function Lobby({ room, view, code }: { room: Room; view: View; code: string }) {
           </section>
           <button className="go w-full" disabled={here < fewest} onClick={() => room.act({ type: "start" })}>{here < fewest ? `Waiting for ${fewest - here} more` : "Start the game"}</button>
         </>
-      ) : <p className="imposter-panel serif text-balance text-center text-lg tracking-normal">{imposters} {imposters === 1 ? "imposter" : "imposters"}, {s.rounds} {s.rounds === 1 ? "round" : "rounds"} before each vote, words from {s.category || "everything"}. Waiting for the host to start.</p>}
+      ) : <p className="imposter-panel serif text-balance text-center text-lg tracking-normal">{s.mode === "steal" && "Steal the word: an imposter who types it in the chat wins on the spot. "}{imposters} {imposters === 1 ? "imposter" : "imposters"}, {s.rounds} {s.rounds === 1 ? "round" : "rounds"} before each vote, words from {s.category || "everything"}. Waiting for the host to start.</p>}
       {editing && me && <FaceEditor look={me.look} onSave={(look) => { room.act({ type: "look", look }); keepMe({ name: readMe()?.name ?? me.name, look }); }} onClose={() => setEditing(false)} />}
     </div>
   );
@@ -219,7 +221,7 @@ function Card({ view, small, onSeen }: { view: View; small?: boolean; onSeen?: (
           {up && <>
             <span className="text-sm font-normal text-mute">{bad ? "You’re the imposter. Your hint is" : "The secret word is"}</span>
             <span className={`serif text-balance font-bold leading-tight ${small ? "text-2xl" : "text-4xl"}`}>{bad ? view.hint : view.word}</span>
-            {!small && <span className="mt-2 text-sm font-normal text-mute">{bad ? "Blend in. Work out the word from everyone’s clues." : "Give clues that prove you know it, without giving it away."}</span>}
+            {!small && <span className="mt-2 text-sm font-normal text-mute">{view.settings.mode === "steal" ? (bad ? `Work out the word and type it in the chat to win. Use ${longestGuess} words or fewer.` : "Give careful clues. If an imposter types it in the chat, they win.") : bad ? "Blend in. Work out the word from everyone’s clues." : "Give clues that prove you know it, without giving it away."}</span>}
           </>}
         </span>
       </button>
@@ -368,13 +370,14 @@ function Result({ view }: { view: View }) {
 }
 
 function Over({ view }: { view: View }) {
-  const group = view.winner === "group", bad = view.players.filter((p) => view.imposters!.includes(p.id));
+  const group = view.winner === "group", bad = view.players.filter((p) => view.imposters!.includes(p.id)), thief = view.players.find((p) => p.id === view.thief);
   const pieces = useMemo(() => Array.from({ length: 46 }, (_, i) => ({ left: `${(i * 37) % 100}%`, background: palette[i % palette.length], animationDuration: `${3 + ((i * 7) % 30) / 10}s`, animationDelay: `-${(i * 13) % 60 / 10}s` })), []);
   const scores = view.players.filter((p) => p.points).sort((a, b) => b.points - a.points);
   return (
     <div className="relative mx-auto max-w-xl py-6 text-center">
       {group && <div className="imposter-confetti">{pieces.map((style, i) => <span key={i} style={style} />)}</div>}
       <h2 role="status" className="imposter-stamp serif text-balance text-5xl font-bold sm:text-7xl" style={{ "--after": "0.1s" } as React.CSSProperties}>{group ? "The group wins" : bad.length > 1 ? "The imposters win" : "The imposter wins"}</h2>
+      {thief && <p className="imposter-late serif mt-3 text-balance text-2xl" style={{ "--after": "0.5s" } as React.CSSProperties}>{thief.id === view.you ? "You" : thief.name} stole the word in the chat</p>}
       <div className="imposter-late mt-7 flex flex-wrap justify-center gap-5" style={{ "--after": "0.7s" } as React.CSSProperties}>
         {bad.map((p) => <div key={p.id}><span className="mx-auto block w-fit"><Face look={p.look} size={104} masked /></span><p className="mt-2 text-lg font-semibold">{p.id === view.you ? "You" : p.name}</p></div>)}
       </div>

@@ -1,20 +1,23 @@
-import { categories, secrets, type Secret } from "./imposter-words.ts";
+import { categories, hardSecrets, secrets, type Secret } from "./imposter-words.ts";
+import { confessions, isRude } from "./manners.ts";
 
 /** The rules of Imposter. The host's device keeps the Game; everyone, the host included, is shown only their own View of it. */
 export type Phase = "lobby" | "reveal" | "clue" | "vote" | "result" | "over";
-export interface Settings { rounds: number; imposters: number; category: string; seconds: number; aloud: boolean; listed: boolean; chat: boolean }
+/** In "steal" the word is harder, and an imposter who types it in the chat wins on the spot. */
+export type Mode = "classic" | "steal";
+export interface Settings { mode: Mode; rounds: number; imposters: number; category: string; seconds: number; aloud: boolean; listed: boolean; chat: boolean }
 export interface Player { id: string; name: string; look: number; points: number; away: boolean; playing: boolean; out: boolean; gone: boolean }
 /** `text` is empty for a clue said out loud, and null for a missed turn. */
 export interface Clue { by: string; round: number; text: string | null }
 export interface Verdict { votes: Record<string, string>; out: string | null; caught: boolean }
 
-/** `out` marks a message between people who are out or watching, which players still in the game can't see until it ends. */
-export interface Message { n: number; by: string; name: string; look: number; text: string; at: number; out: boolean }
+/** `swapped` marks one that was rude and got replaced. `out` marks a message between people who are out or watching, which players still in the game can't see until it ends. */
+export interface Message { n: number; by: string; name: string; look: number; text: string; at: number; out: boolean; swapped: boolean }
 
 export interface Game {
   phase: Phase; host: string; players: Player[]; settings: Settings;
   secret: Secret | null; imposters: string[]; order: string[]; queue: string[]; round: number; deadline: number | null;
-  clues: Clue[]; ready: string[]; votes: Record<string, string>; verdict: Verdict | null; winner: "group" | "imposters" | null; used: string[]; chat: Message[];
+  clues: Clue[]; ready: string[]; votes: Record<string, string>; verdict: Verdict | null; winner: "group" | "imposters" | null; thief: string | null; used: string[]; chat: Message[];
 }
 
 export type Action =
@@ -43,7 +46,7 @@ export function readFace(look: number): FaceChoices {
 }
 export const makeFace = (face: FaceChoices) => parts.reduceRight((n, [part, size]) => n * size + face[part], 0);
 
-export const fewest = 3, most = 12, longestClue = 40, longestMessage = 140;
+export const fewest = 3, most = 12, longestClue = 40, longestMessage = 140, longestGuess = 6;
 const messagesKept = 40;
 export const mostImposters = (players: number) => Math.max(1, Math.floor((players - 1) / 2));
 
@@ -53,10 +56,15 @@ const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[^\
 const givesAway = (text: string, word: string) => (plain(word).length > 4 ? plain(text).includes(plain(word)) : text.split(/[^\p{L}\p{N}]+/u).some((w) => plain(w).replace(/s$/, "") === plain(word).replace(/s$/, "")));
 const within = (n: unknown, low: number, high: number, otherwise: number) => (Number.isInteger(n) ? Math.min(high, Math.max(low, n as number)) : otherwise);
 
+const cleanName = (name: unknown) => {
+  const text = tidy(name, 14);
+  return text && !isRude(text) ? text : "Player";
+};
+
 export function newGame(host: string, name: string, look: number): Game {
   const empty: Game = {
-    phase: "lobby", host, players: [], settings: { rounds: 2, imposters: 1, category: "", seconds: 45, aloud: false, listed: true, chat: true },
-    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, used: [], chat: [],
+    phase: "lobby", host, players: [], settings: { mode: "classic", rounds: 2, imposters: 1, category: "", seconds: 45, aloud: false, listed: true, chat: true },
+    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, thief: null, used: [], chat: [],
   };
   return act(empty, host, { type: "join", name, look });
 }
@@ -115,11 +123,15 @@ function count(g: Game) {
 function finish(g: Game): boolean {
   const left = playing(g), bad = left.filter((p) => g.imposters.includes(p.id)).length;
   if (bad && bad < left.length - bad) return false;
+  end(g, bad > 0);
+  return true;
+}
+
+function end(g: Game, bad: boolean) {
   g.winner = bad ? "imposters" : "group";
   g.phase = "over";
   g.deadline = null;
-  for (const p of g.players) if (p.playing && !p.gone && g.imposters.includes(p.id) === (bad > 0)) p.points += bad ? 2 : 1;
-  return true;
+  for (const p of g.players) if (p.playing && !p.gone && g.imposters.includes(p.id) === bad) p.points += bad ? 2 : 1;
 }
 
 /** Moves on once nobody present is being waited for. */
@@ -138,7 +150,7 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
 
   switch (action.type) {
     case "join": {
-      const base = tidy(action.name, 14) || "Player", others = g.players.filter((p) => p.id !== by && !p.gone);
+      const base = cleanName(action.name), others = g.players.filter((p) => p.id !== by && !p.gone);
       if (!me && others.length >= most) throw new Error("This game is full.");
       let name = base;
       const look = ownLook(g, by, action.look);
@@ -150,12 +162,15 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
     case "settings": {
       const s = action.settings;
       if (g.phase !== "lobby" && Object.keys(s).some((k) => k !== "chat")) throw new Error("Settings can change between games.");
+      const mode = s.mode === "classic" || s.mode === "steal" ? s.mode : g.settings.mode;
+      if (mode === "steal" && s.chat === false) throw new Error("Steal the word needs the chat on.");
       g.settings = {
+        mode,
         rounds: within(s.rounds, 1, 5, g.settings.rounds), imposters: within(s.imposters, 1, 5, g.settings.imposters),
         seconds: [0, 30, 45, 60, 90].includes(s.seconds as number) ? s.seconds! : g.settings.seconds,
         category: s.category === "" || categories.includes(s.category as string) ? s.category! : g.settings.category,
         aloud: typeof s.aloud === "boolean" ? s.aloud : g.settings.aloud,
-        chat: typeof s.chat === "boolean" ? s.chat : g.settings.chat,
+        chat: mode === "steal" || (typeof s.chat === "boolean" ? s.chat : g.settings.chat),
         listed: typeof s.listed === "boolean" ? s.listed : g.settings.listed,
       };
       break;
@@ -166,14 +181,14 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
       for (const m of g.chat) m.out = false;
       const ids = playing(g).map((p) => p.id);
       if (ids.length < fewest) throw new Error(`You need at least ${fewest} players.`);
-      const pool = secrets.filter((s) => !g.settings.category || s.category === g.settings.category), fresh = pool.filter((s) => !g.used.includes(s.word));
+      const pool = (g.settings.mode === "steal" ? hardSecrets : secrets).filter((s) => !g.settings.category || s.category === g.settings.category), fresh = pool.filter((s) => !g.used.includes(s.word));
       if (!fresh.length) g.used = [];
       const from = fresh.length ? fresh : pool;
       g.secret = from[Math.floor(random() * from.length)];
       g.used.push(g.secret.word);
       g.imposters = shuffle(ids, random).slice(0, Math.min(g.settings.imposters, mostImposters(ids.length)));
       g.order = shuffle(ids, random);
-      Object.assign(g, { phase: "reveal", round: 0, queue: [], clues: [], ready: [], votes: {}, verdict: null, winner: null, deadline: null });
+      Object.assign(g, { phase: "reveal", round: 0, queue: [], clues: [], ready: [], votes: {}, verdict: null, winner: null, thief: null, deadline: null });
       break;
     }
     case "look":
@@ -186,8 +201,15 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
       if (!text) throw new Error("Type a message first.");
       if (last && now - last.at < 8000) throw new Error("Slow down a little.");
       // As with clues, an imposter isn't told that they've typed the word
-      if (underWay(g) && me!.playing && !g.imposters.includes(by) && givesAway(text, g.secret!.word)) throw new Error("That gives away the secret word, so it wasn’t sent.");
-      g.chat = [...g.chat, { n: (g.chat.at(-1)?.n ?? 0) + 1, by, name: me!.name, look: me!.look, text, at: now, out: underWay(g) && !alive(g, by) }].slice(-messagesKept);
+      const named = underWay(g) && me!.playing && givesAway(text, g.secret!.word), bad = g.imposters.includes(by);
+      if (named && !bad) throw new Error("That gives away the secret word, so it wasn’t sent.");
+      const swapped = isRude(text), safe = confessions.filter((c) => !underWay(g) || !givesAway(c, g.secret!.word));
+      g.chat = [...g.chat, { n: (g.chat.at(-1)?.n ?? 0) + 1, by, name: me!.name, look: me!.look, text: swapped ? safe[Math.floor(random() * safe.length)] : text, at: now, out: underWay(g) && !alive(g, by), swapped }].slice(-messagesKept);
+      // Short messages only, or an imposter could paste in every word they can think of
+      if (named && bad && alive(g, by) && g.settings.mode === "steal" && text.split(" ").length <= longestGuess) {
+        end(g, true);
+        g.thief = by;
+      }
       break;
     }
     case "ready":
@@ -199,6 +221,7 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
       const text = g.settings.aloud ? "" : tidy(action.text, longestClue);
       if (!g.settings.aloud) {
         if (!plain(text)) throw new Error("Type a clue first.");
+        if (isRude(text)) throw new Error("Keep it clean. Try a different clue.");
         // An imposter who types the word isn't told, because the warning would give it away
         if (!g.imposters.includes(by) && givesAway(text, g.secret!.word)) throw new Error("That gives away the secret word. Be sneakier.");
         if (g.clues.some((c) => c.text && plain(c.text) === plain(text))) throw new Error("Someone already used that clue.");
@@ -229,7 +252,7 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
       break;
     case "lobby":
       g.players = g.players.filter((p) => !p.gone).map((p) => ({ ...p, playing: false, out: false }));
-      Object.assign(g, { phase: "lobby", secret: null, imposters: [], queue: [], clues: [], votes: {}, verdict: null, winner: null, deadline: null });
+      Object.assign(g, { phase: "lobby", secret: null, imposters: [], queue: [], clues: [], votes: {}, verdict: null, winner: null, thief: null, deadline: null });
       break;
     case "away": {
       const p = g.players.find((q) => q.id === action.id);
@@ -271,14 +294,14 @@ export function listing(g: Game, code: string): Listing | null {
 export function readListing(raw: unknown): Listing | null {
   const r = raw as Listing | null;
   if (!r || typeof r !== "object" || !/^[B-DF-HJ-NP-TV-XZ]{4}$/.test(String(r.code)) || !Number.isInteger(r.players) || r.players < 1) return null;
-  return { code: r.code, name: tidy(r.name, 14) || "Player", look: within(r.look, 0, looks - 1, 0), players: Math.min(most, r.players), playing: r.playing === true };
+  return { code: r.code, name: cleanName(r.name), look: within(r.look, 0, looks - 1, 0), players: Math.min(most, r.players), playing: r.playing === true };
 }
 
 export interface View {
   phase: Phase; you: string; host: string; settings: Settings; players: (Omit<Player, "gone"> & { done: boolean })[];
   /** Null for someone watching. */
   role: "group" | "imposter" | null; word: string | null; hint: string | null; imposterCount: number;
-  round: number; turn: string | null; left: number | null; clues: Clue[]; verdict: Verdict | null; winner: Game["winner"]; imposters: string[] | null; chat: Message[];
+  round: number; turn: string | null; left: number | null; clues: Clue[]; verdict: Verdict | null; winner: Game["winner"]; thief: string | null; imposters: string[] | null; chat: Message[];
 }
 
 /** Everything one player may know, and nothing else. This is all that is ever sent to their device. */
@@ -290,7 +313,7 @@ export function view(g: Game, you: string, now = Date.now()): View {
     players: g.players.filter((p) => !p.gone || p.playing).map(({ gone: _, ...p }) => ({ ...p, done: g.phase === "reveal" ? g.ready.includes(p.id) : g.phase === "vote" && p.id in g.votes })),
     role, word: over || role === "group" ? g.secret!.word : null, hint: over || role === "imposter" ? g.secret!.hint : null, imposterCount: g.imposters.length,
     round: g.round, turn: g.phase === "clue" ? g.queue[0] ?? null : null, left: g.deadline === null ? null : Math.max(0, g.deadline - now),
-    clues: g.clues, verdict: g.phase === "result" ? g.verdict : null, winner: g.winner, imposters: over ? g.imposters : null,
+    clues: g.clues, verdict: g.phase === "result" ? g.verdict : null, winner: g.winner, thief: g.thief, imposters: over ? g.imposters : null,
     chat: g.chat.filter((m) => !m.out || !underWay(g) || !alive(g, you)),
   };
 }

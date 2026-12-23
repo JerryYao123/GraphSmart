@@ -3,5 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./answer": "./src/answer.ts", "./claude": "./src/claude.ts", "./formulas": "./src/formulas.ts", "./imposter": "./src/imposter.ts", "./imposter-words": "./src/imposter-words.ts", "./secure": "./src/secure.ts", "./stocks": "./src/stocks.ts", "./vault": "./src/vault.ts", "./vex": "./src/vex.ts" }
+  "exports": {
+    ".": "./src/index.ts",
+    "./answer": "./src/answer.ts",
+    "./claude": "./src/claude.ts",
+    "./formulas": "./src/formulas.ts",
+    "./imposter": "./src/imposter.ts",
+    "./imposter-words": "./src/imposter-words.ts",
+    "./manners": "./src/manners.ts", "./secure": "./src/secure.ts",
+    "./stocks": "./src/stocks.ts",
+    "./vault": "./src/vault.ts",
+    "./vex": "./src/vex.ts"
+  },
+  "dependencies": {
+    "obscenity": "^0.4.6"
+  }
 }

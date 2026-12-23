@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { act, colours, listing, looks, makeFace, mostImposters, newGame, readFace, readListing, view, type Game } from "../packages/shared/src/imposter.ts";
 import { agree, identity, lock, unlock } from "../packages/shared/src/secure.ts";
-import { categories, secrets } from "../packages/shared/src/imposter-words.ts";
+import { categories, hardSecrets, secrets } from "../packages/shared/src/imposter-words.ts";
+import { confessions, isRude } from "../packages/shared/src/manners.ts";
 
 const table = (n: number, settings = {}): Game => {
   let g = newGame("p0", "Host", 0);
@@ -19,9 +20,12 @@ const good = (g: Game) => g.players.filter((p) => p.playing && !p.out && !g.impo
 const voteOut = (g: Game, id: string) => { for (const p of g.players.filter((q) => q.playing && !q.out)) g = act(g, p.id, { type: "vote", for: p.id === id ? good(g).find((x) => x !== id) ?? g.imposters[0] : id }); return g; };
 
 test("the word list is sound", () => {
-  assert.equal(new Set(secrets.map((s) => s.word)).size, secrets.length);
+  const all = [...secrets, ...hardSecrets];
+  assert.equal(new Set(all.map((s) => s.word)).size, all.length);
+  for (const c of categories) assert.ok(hardSecrets.filter((s) => s.category === c).length >= 12);
+  for (const s of all) assert.ok(!isRude(`${s.word} ${s.hint}`), s.word);
   assert.ok(secrets.length > 150 && categories.length === 6);
-  for (const s of secrets) assert.ok(s.word && s.hint && !s.hint.toLowerCase().includes(s.word.toLowerCase()), s.word);
+  for (const s of all) assert.ok(s.word && s.hint && !s.hint.toLowerCase().includes(s.word.toLowerCase()), s.word);
 });
 
 test("no device is sent what its player shouldn't know", () => {
@@ -177,4 +181,39 @@ test("chat keeps the secret, and keeps people who are out away from those still 
   assert.equal(new Set(g.chat.map((m) => m.n)).size, 40);
   g = act(g, "p0", { type: "settings", settings: { chat: false } });
   assert.throws(() => say("p1", "hi", 9e9), /turned chat off/);
+});
+
+test("rude words are caught, even disguised, and innocent ones aren't", () => {
+  for (const bad of ["fuck", "F U C K", "f.u.c.k", "fuuuck", "sh1t", "what the fu ck", "b!tch", "you a$$hole", "you dumbass!", "d.u.m.b.a.s.s"]) assert.ok(isRude(bad), bad);
+  for (const ok of ["don't overanalyze it", "analysis", "assorted classes", "cockpit", "cumin", "homo sapiens", "flame retardant", "grape", "Scunthorpe", "gg Toni gg all", "I a m here", "a b c", "x = 5", "that is as sus as it gets", "peacock", "document", "skyscraper", "👀", "it's 1 or 2"]) assert.ok(!isRude(ok), ok);
+  for (const c of confessions) assert.ok(!isRude(c) && c.length <= 140, c);
+
+  let g = act(begin(4), "p1", { type: "chat", text: "oh sh1t" }, 0, () => 0);
+  assert.deepEqual([g.chat[0].text, g.chat[0].swapped], ["I am very disappointed in my actions.", true]);
+  assert.throws(() => act(g, g.queue[0], { type: "clue", text: "fuck" }), /Keep it clean/);
+  g = act(table(3), "rude", { type: "join", name: "Sh1t", look: 7 });
+  assert.equal(g.players[3].name, "Player");
+});
+
+test("in Steal the word, an imposter who types it wins, and only then", () => {
+  const say = (g: Game, by: string, text: string) => act(g, by, { type: "chat", text }, 0);
+  const guess = (g: Game) => say(g, g.imposters[0], `is it ${g.secret!.word.toLowerCase()}?`);
+  for (let i = 0; i < 40; i++) {
+    const g = begin(5, { mode: "steal", chat: undefined }), bad = g.imposters[0];
+    assert.ok(hardSecrets.includes(hardSecrets.find((s) => s.word === g.secret!.word)!));
+    assert.equal(say(g, bad, "is it bananas").phase, "clue");
+    assert.equal(say(g, bad, `one two three four five six ${g.secret!.word}`).phase, "clue");
+    assert.throws(() => say(g, good(g)[0], g.secret!.word), /secret word/);
+    const won = guess(g);
+    assert.deepEqual([won.phase, won.winner, won.thief, won.deadline], ["over", "imposters", bad, null]);
+    assert.equal(won.players.find((p) => p.id === bad)!.points, 2);
+    assert.equal(act(won, "p0", { type: "start" }).thief, null);
+  }
+  assert.equal(guess(begin(5)).phase, "clue");
+  let two = talk(begin(6, { mode: "steal", imposters: 2 }));
+  const caught = two.imposters[0];
+  two = act(voteOut(two, caught), "p0", { type: "next" });
+  assert.equal(guess(two).phase, "clue");
+  assert.throws(() => act(table(3, { mode: "steal" }), "p0", { type: "settings", settings: { chat: false } }), /needs the chat/);
+  assert.equal(act(table(3, { chat: false }), "p0", { type: "settings", settings: { mode: "steal" } }).settings.chat, true);
 });

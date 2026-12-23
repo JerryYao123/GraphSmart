@@ -1,6 +1,7 @@
 "use client";
 import mqtt, { type MqttClient } from "mqtt";
 import { act, listing, newGame, readListing, view, type Action, type Game, type Listing, type View } from "@graphsmart/shared/imposter";
+import { owner, signedByOwner } from "@graphsmart/shared/owner";
 import { agree, identity, lock, unlock, type Identity, type Letter } from "@graphsmart/shared/secure";
 
 /**
@@ -12,7 +13,7 @@ export interface Snapshot { code: string; hosting: boolean; status: "opening" | 
 export interface Room { act: (action: Action) => void; leave: () => void; close: () => void }
 type Update = (change: Partial<Snapshot>) => void;
 
-type ToHost = { t: "hello"; token: string; me: Me } | { t: "act"; action: Action } | { t: "ping" } | { t: "bye" };
+type ToHost = { t: "hello"; token: string; me: Me; proof?: string } | { t: "act"; action: Action } | { t: "ping" } | { t: "bye" };
 type ToPlayer = { t: "view"; view: View } | { t: "no"; note: string } | { t: "end"; note: string };
 /** What the relays see: who it's from, and either half of a key or a locked letter. `again` asks a guest to introduce themselves once more. */
 interface Envelope { from?: string; open?: string; letter?: Letter; again?: boolean; lobby?: Listing; closed?: string }
@@ -28,6 +29,11 @@ export const cleanCode = (text: string) => text.toUpperCase().replace(new RegExp
 const pingEvery = 4000, silence = 14000;
 const blocked = "Couldn’t reach the game service. Check your internet. If this is a school network it may be blocked, and a phone hotspot may help.";
 
+/** What a guest may ask for. The rules decide whether they're allowed it. */
+const askable = ["ready", "clue", "vote", "chat", "look", "settings", "start", "skip", "close", "next", "lobby", "mute", "unmute", "remove"];
+/** Ties a proof of being the owner to one conversation, so that nobody can reuse it. */
+const claim = (code: string, guest: string, host: string) => `imposter|${code}|${guest}|${host}`;
+
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(codeLength)), (b) => letters[b % letters.length]).join("");
 const room = (code: string) => `graphsmart/imposter/2/${code}`;
@@ -36,7 +42,7 @@ const announceEvery = 3000;
 
 /** What it takes to pick a game back up after a reload of the page. */
 type Saved = { kind: "host"; code: string; game: Game; people: [string, string][]; banned: string[] } | { kind: "guest"; code: string; token: string; me: Me };
-const slot = "graphsmart.imposter.room.4";
+const slot = "graphsmart.imposter.room.5";
 export function savedRoom(): Saved | null {
   try {
     return JSON.parse(sessionStorage.getItem(slot) ?? "null");
@@ -110,6 +116,10 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
   const guests = new Map<string, Guest>(), seats = new Map<string, string>(), heard = new Map<string, number>(); // seats: player to guest
   for (const p of game.players) heard.set(p.id, Date.now());
   const mine = identity(), incoming = line();
+  const settled = saved ? Promise.resolve() : owner(me.name).then((own) => {
+    if (own) game = act(act(game, game.host, { type: "join", name: own.name, look: me.look }), game.host, { type: "crown", id: game.host });
+  }, () => {});
+  incoming(() => settled);
 
   function send(from: string | undefined, message: ToPlayer) {
     const guest = from && guests.get(from);
@@ -146,7 +156,18 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
     return "";
   }
 
-  function read(from: string, guest: Guest, message: ToHost) {
+  /** Does what someone asks, and shows the door to anyone it removes. */
+  function command(by: string, action: Action): string {
+    const problem = apply(by, action);
+    if (!problem && action.type === "remove" && !game.players.some((p) => p.id === action.id && !p.gone)) {
+      for (const [secret, id] of people) if (id === action.id) banned.add(secret);
+      send(seats.get(action.id), { t: "end", note: "You were removed from this game." });
+      seats.delete(action.id);
+    }
+    return problem;
+  }
+
+  async function read(from: string, guest: Guest, message: ToHost) {
     if (message.t === "hello" && typeof message.token === "string") {
       if (banned.has(message.token)) return send(from, { t: "end", note: "The host removed you from this game." });
       const id = people.get(message.token) ?? token().slice(0, 8);
@@ -162,7 +183,7 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
         people.delete(message.token);
         guest.player = "";
         send(from, { t: "end", note: problem });
-      }
+      } else if (typeof message.proof === "string" && await signedByOwner(claim(code, guest.open, (await mine).open), message.proof)) apply(game.host, { type: "crown", id });
       return;
     }
     const id = guest.player;
@@ -172,9 +193,9 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
     if (message.t === "ping") show(id); // also makes up for anything that got lost
     else if (message.t === "bye") {
       seats.delete(id);
-      apply(game.host, { type: "remove", id });
-    } else if (message.t === "act" && ["ready", "clue", "vote", "chat", "look"].includes(message.action?.type)) {
-      const problem = apply(id, message.action);
+      apply(id, { type: "leave" });
+    } else if (message.t === "act" && askable.includes(message.action?.type)) {
+      const problem = command(id, message.action);
       if (problem) send(from, { t: "no", note: problem });
     }
   }
@@ -194,14 +215,17 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
         if (!known) return net.send(to, { again: true }, relay);
         const message = await unlock<ToHost>(known.key, letter);
         known.relay = relay;
-        read(from, known, message);
+        await read(from, known, message);
       }
     });
   }, () => {
     if (ready || closed) return;
     ready = true;
-    update({ status: "on", note: "" });
-    publish();
+    settled.then(() => {
+      if (closed) return;
+      update({ status: "on", note: "" });
+      publish();
+    });
   });
 
   const watch = setInterval(() => {
@@ -222,12 +246,7 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
   update({ code, hosting: true, status: "opening" });
   return {
     act(action) {
-      if (action.type === "remove") {
-        for (const [secret, id] of people) if (id === action.id) banned.add(secret);
-        send(seats.get(action.id), { t: "end", note: "The host removed you from this game." });
-        seats.delete(action.id);
-      }
-      update({ note: apply(game.host, action) });
+      update({ note: command(game.host, action) });
     },
     leave() {
       for (const from of seats.values()) send(from, { t: "end", note: "The host ended the game." });
@@ -244,7 +263,7 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
 export function join(code: string, me: Me, update: Update, saved?: Extract<Saved, { kind: "guest" }>): Room {
   const base = room(code), secret = saved?.token ?? token(), from = token();
   let mine: Identity | null = null, key: CryptoKey | null = null, relay = -1, seen = false, closed = false, heard = 0, online = 0, ticks = 0;
-  const began = Date.now(), incoming = line(), outgoing = line();
+  const began = Date.now(), incoming = line(), outgoing = line(), owning = owner(me.name).catch(() => null);
 
   const say = (message: ToHost) => outgoing(async () => { if (key && relay >= 0) net.send(`${base}/host`, { from, letter: await lock(key, message) }, relay); });
   const knock = () => { if (mine) net.send(`${base}/host`, { from, open: mine.open }); };
@@ -266,7 +285,8 @@ export function join(code: string, me: Me, update: Update, saved?: Extract<Saved
         key = await agree(mine, open);
         relay = via;
         heard = Date.now();
-        say({ t: "hello", token: secret, me });
+        const own = await owning;
+        say({ t: "hello", token: secret, me: own ? { ...me, name: own.name } : me, proof: own ? await own.sign(claim(code, mine.open, open)) : undefined });
       } else if (letter && key) {
         const message = await unlock<ToPlayer>(key, letter);
         if (closed) return;

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { act, colours, listing, looks, makeFace, mostImposters, newGame, readFace, readListing, view, type Game } from "../packages/shared/src/imposter.ts";
+import { owner, signedByOwner } from "../packages/shared/src/owner.ts";
 import { agree, identity, lock, unlock } from "../packages/shared/src/secure.ts";
 import { categories, hardSecrets, secrets } from "../packages/shared/src/imposter-words.ts";
 import { confessions, isNWord, isRude, isSpam } from "../packages/shared/src/manners.ts";
@@ -259,4 +260,33 @@ test("repeating a word more than twice is a one minute time-out", () => {
   assert.equal(g.chat.at(-1)!.text, "sus");
   g = say(say(say(begin(4), "yes", 0), "yes", 50000), "yes", 100000);
   assert.equal(g.chat.at(-1)!.text, "yes");
+});
+
+test("an admin outranks the host, who keeps the game moving", () => {
+  let g = act(table(5), "p0", { type: "crown", id: "p1" });
+  assert.throws(() => act(g, "p2", { type: "crown", id: "p2" }), /Only the host/);
+  assert.deepEqual(["p0", "p1", "p2"].map((id) => [view(g, id).boss, view(g, id).runs, view(g, id).leader]), [[false, true, "P1"], [true, true, null], [false, false, null]]);
+  g = act(g, "p1", { type: "settings", settings: { rounds: 1 } });
+  assert.throws(() => act(g, "p0", { type: "settings", settings: { rounds: 4 } }), /P1 is in charge/);
+  assert.throws(() => act(g, "p0", { type: "remove", id: "p1" }), /P1 is in charge/);
+  g = act(g, "p0", { type: "start" });
+  g = act(g, "p0", { type: "skip" });
+  g = act(g, "p1", { type: "skip" });
+  assert.equal(g.clues.length, 1);
+  g = act(g, "p1", { type: "mute", id: "p0" });
+  assert.throws(() => act(g, "p0", { type: "chat", text: "hi" }), /muted/);
+  assert.throws(() => act(g, "p0", { type: "unmute", id: "p0" }), /in charge/);
+  assert.equal(act(g, "p1", { type: "remove", id: "p2" }).players.find((p) => p.id === "p2")!.gone, true);
+  assert.equal(act(g, "p1", { type: "remove", id: "p0" }).players[0].gone, false);
+  assert.equal(act(g, "p1", { type: "lobby" }).phase, "lobby");
+  // With the admin gone or away, the host is back in charge
+  assert.equal(view(act(g, "p1", { type: "leave" }), "p0").boss, true);
+  assert.equal(view(act(g, "p0", { type: "away", id: "p1", away: true }), "p0").boss, true);
+  assert.ok(!JSON.stringify(view(g, "p1")).includes('"imposters":['));
+});
+
+test("ordinary names and made-up proofs don't unlock anything", async () => {
+  for (const name of ["Maya", "Rice", "Host Name"]) assert.equal(await owner(name), null);
+  assert.equal(await signedByOwner("x", "bm9wZQ=="), false);
+  assert.equal(await signedByOwner("x", "%"), false);
 });

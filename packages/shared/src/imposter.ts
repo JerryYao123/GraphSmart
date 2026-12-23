@@ -22,6 +22,8 @@ export interface Game {
   played: number; silenced: Record<string, number>;
   /** When each player's time-out for spamming ends. */
   timeouts: Record<string, number>;
+  /** Players who outrank the host. */
+  admins: string[];
 }
 
 export type Action =
@@ -30,7 +32,7 @@ export type Action =
   | { type: "start" } | { type: "ready" } | { type: "clue"; text: string } | { type: "vote"; for: string }
   | { type: "skip" } | { type: "close" } | { type: "next" } | { type: "lobby" }
   | { type: "look"; look: number } | { type: "chat"; text: string }
-  | { type: "unmute"; id: string } | { type: "remove"; id: string } | { type: "away"; id: string; away: boolean };
+  | { type: "crown"; id: string } | { type: "leave" } | { type: "mute"; id: string } | { type: "unmute"; id: string } | { type: "remove"; id: string } | { type: "away"; id: string; away: boolean };
 
 /** How many choices there are for each part of a face. A look is one number that packs in a choice for each. */
 export const faceParts = { colour: 12, eyes: 8, mouth: 8, hair: 8, hat: 8, extra: 6 };
@@ -70,7 +72,7 @@ const cleanName = (name: unknown) => {
 export function newGame(host: string, name: string, look: number): Game {
   const empty: Game = {
     phase: "lobby", host, players: [], settings: { mode: "classic", rounds: 2, imposters: 1, category: "", seconds: 45, aloud: false, listed: true, chat: true },
-    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, thief: null, used: [], chat: [], played: 0, silenced: {}, timeouts: {},
+    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, thief: null, used: [], chat: [], played: 0, silenced: {}, timeouts: {}, admins: [],
   };
   return act(empty, host, { type: "join", name, look });
 }
@@ -78,6 +80,12 @@ export function newGame(host: string, name: string, look: number): Game {
 const playing = (g: Game) => g.players.filter((p) => p.playing && !p.out);
 const alive = (g: Game, id: string) => playing(g).some((p) => p.id === id);
 const underWay = (g: Game) => g.phase !== "lobby" && g.phase !== "over";
+
+/** Whoever is in charge of the settings and the players: an admin if one is here, and otherwise the host. */
+const leader = (g: Game) => g.players.find((p) => g.admins.includes(p.id) && !p.away && !p.gone);
+const isBoss = (g: Game, id: string) => g.admins.includes(id) || (id === g.host && !leader(g));
+/** The host always keeps the game moving. */
+const runs = (g: Game, id: string) => id === g.host || g.admins.includes(id);
 
 const isSilenced = (g: Game, id: string) => g.silenced[id] > g.played || (g.silenced[id] === g.played && underWay(g));
 
@@ -164,7 +172,8 @@ function settle(g: Game, now: number) {
 export function act(old: Game, by: string, action: Action, now = Date.now(), random: () => number = Math.random): Game {
   const g = structuredClone(old), me = g.players.find((p) => p.id === by);
   if (action.type !== "join" && !me) throw new Error("You aren’t in this game.");
-  if (["settings", "start", "skip", "close", "next", "lobby", "unmute", "remove", "away"].includes(action.type) && by !== g.host) throw new Error("Only the host can do that.");
+  if ((["crown", "away"].includes(action.type) && by !== g.host) || (["start", "skip", "close", "next", "lobby"].includes(action.type) && !runs(g, by))) throw new Error("Only the host can do that.");
+  if (["settings", "mute", "unmute", "remove"].includes(action.type) && !isBoss(g, by)) throw new Error(by === g.host ? `${leader(g)!.name} is in charge of that.` : "Only the host can do that.");
 
   switch (action.type) {
     case "join": {
@@ -291,8 +300,14 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
       g.players = g.players.filter((p) => !p.gone).map((p) => ({ ...p, playing: false, out: false }));
       Object.assign(g, { phase: "lobby", secret: null, imposters: [], queue: [], clues: [], votes: {}, verdict: null, winner: null, thief: null, deadline: null });
       break;
+    case "crown":
+      if (!g.admins.includes(action.id)) g.admins.push(action.id);
+      break;
+    case "mute":
+      g.silenced[action.id] = g.played + (underWay(g) ? 0 : 1);
+      break;
     case "unmute":
-      if (action.id === g.host) throw new Error("You can’t unmute yourself.");
+      if (action.id === by) throw new Error("You can’t unmute yourself.");
       delete g.silenced[action.id];
       break;
     case "away": {
@@ -301,8 +316,9 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
       settle(g, now);
       break;
     }
+    case "leave":
     case "remove": {
-      const p = g.players.find((q) => q.id === action.id);
+      const id = action.type === "leave" ? by : action.id, p = g.players.find((q) => q.id === id);
       if (!p || p.id === g.host) break;
       if (!p.playing || g.phase === "lobby") {
         g.players = g.players.filter((q) => q !== p);
@@ -345,6 +361,10 @@ export interface View {
   round: number; turn: string | null; left: number | null; clues: Clue[]; verdict: Verdict | null; winner: Game["winner"]; thief: string | null; imposters: string[] | null; chat: Message[]; silenced: string[];
   /** How long you're in time-out for, in milliseconds. */
   timeout: number;
+  /** Whether you're in charge of settings and players, and whether you can move the game along. */
+  boss: boolean; runs: boolean;
+  /** For the host: who is in charge instead. */
+  leader: string | null;
 }
 
 /** Everything one player may know, and nothing else. This is all that is ever sent to their device. */
@@ -358,5 +378,6 @@ export function view(g: Game, you: string, now = Date.now()): View {
     round: g.round, turn: g.phase === "clue" ? g.queue[0] ?? null : null, left: g.deadline === null ? null : Math.max(0, g.deadline - now),
     clues: g.clues, verdict: g.phase === "result" ? g.verdict : null, winner: g.winner, thief: g.thief, imposters: over ? g.imposters : null,
     chat: g.chat.filter((m) => !m.out || !underWay(g) || !alive(g, you)), silenced: g.players.filter((p) => isSilenced(g, p.id)).map((p) => p.id), timeout: Math.max(0, (g.timeouts[you] ?? 0) - now),
+    boss: isBoss(g, you), runs: runs(g, you), leader: you === g.host && !isBoss(g, you) ? leader(g)!.name : null,
   };
 }

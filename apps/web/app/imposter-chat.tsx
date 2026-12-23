@@ -14,7 +14,7 @@ export function Chat({ room, view, messages, muted, onMute, open, onClose, note,
   const [text, setText] = useState("");
   const [about, setAbout] = useState<number | null>(null); // the message whose sender's options are showing
   const list = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), panel = useRef<HTMLElement>(null), low = useRef(true);
-  const me = view.players.find((p) => p.id === view.you), hosting = view.you === view.host, on = view.settings.chat, silenced = view.silenced?.includes(view.you);
+  const me = view.players.find((p) => p.id === view.you), boss = view.boss, on = view.settings.chat, silenced = view.silenced?.includes(view.you);
   const apart = view.phase !== "lobby" && view.phase !== "over" && (!me?.playing || me.out), last = messages.at(-1);
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function Chat({ room, view, messages, muted, onMute, open, onClose, note,
     <aside ref={panel} aria-label="Chat" className={`imposter-chat flex-col bg-page lg:flex lg:w-80 lg:shrink-0 lg:border-l lg:border-rule ${open ? "flex max-lg:fixed max-lg:inset-x-0 max-lg:z-50" : "hidden"}`}>
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-rule px-4">
         <h2 className="serif flex-1 text-xl font-semibold">Chat</h2>
-        {hosting && view.settings.mode !== "steal" && <button className="bare px-1 text-mute" onClick={() => room.act({ type: "settings", settings: { chat: !on } })}>{on ? "Turn off" : "Turn on"}</button>}
+        {boss && view.settings.mode !== "steal" && <button className="bare px-1 text-mute" onClick={() => room.act({ type: "settings", settings: { chat: !on } })}>{on ? "Turn off" : "Turn on"}</button>}
         <button className="bare -mr-2 p-2 lg:hidden" aria-label="Close chat" onClick={onClose}><Icon name="close" /></button>
       </header>
       {view.turn === view.you && <button className="go shrink-0 rounded-none py-2.5 lg:hidden" onClick={onClose}>It’s your turn. Give a clue</button>}
@@ -70,8 +70,8 @@ export function Chat({ room, view, messages, muted, onMute, open, onClose, note,
                 {about === m.n && (
                   <p className="mb-1.5 flex flex-wrap gap-1.5">
                     <button className="px-3 py-1 text-xs" onClick={() => { onMute([...muted, m.by]); setAbout(null); }}>Mute for me</button>
-                    {hosting && view.silenced.includes(m.by) && <button className="px-3 py-1 text-xs" onClick={() => { room.act({ type: "unmute", id: m.by }); setAbout(null); }}>Let them chat again</button>}
-                    {hosting && view.players.some((p) => p.id === m.by) && <button className="px-3 py-1 text-xs" onClick={() => { if (confirm(`Remove ${m.name} from the game?`)) room.act({ type: "remove", id: m.by }); setAbout(null); }}>Remove from game</button>}
+                    {boss && view.silenced.includes(m.by) && <button className="px-3 py-1 text-xs" onClick={() => { room.act({ type: "unmute", id: m.by }); setAbout(null); }}>Let them chat again</button>}
+                    {boss && m.by !== view.host && view.players.some((p) => p.id === m.by) && <button className="px-3 py-1 text-xs" onClick={() => { if (confirm(`Remove ${m.name} from the game?`)) room.act({ type: "remove", id: m.by }); setAbout(null); }}>Remove from game</button>}
                   </p>
                 )}
                 <p className={`max-w-full rounded-2xl px-3 py-1.5 text-[15px] leading-snug [overflow-wrap:anywhere] ${m.swapped ? "italic" : ""} ${own ? "bg-ink text-page" : "bg-wash"}`}>{m.text}</p>

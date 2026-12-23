@@ -156,7 +156,7 @@ function Invite({ code }: { code: string }) {
 }
 
 function Lobby({ room, view, code }: { room: Room; view: View; code: string }) {
-  const hosting = view.you === view.host, s = view.settings, here = view.players.filter((p) => !p.away).length;
+  const s = view.settings, here = view.players.filter((p) => !p.away).length;
   const set = (settings: Partial<View["settings"]>) => room.act({ type: "settings", settings });
   const [editing, setEditing] = useState(false), me = view.players.find((p) => p.id === view.you);
   const limit = mostImposters(Math.max(here, fewest)), imposters = Math.min(s.imposters, limit);
@@ -174,13 +174,12 @@ function Lobby({ room, view, code }: { room: Room; view: View; code: string }) {
               <span className="mx-auto block w-fit"><Face look={p.look} size={64} /></span>
               <span className="mt-1 block truncate text-sm font-medium">{p.name}</span>
               <span className="block text-xs text-mute">{p.away ? "Away" : p.id === view.host ? "Host" : p.id === view.you ? "You" : ""}{p.points > 0 && ` ${p.points} pts`}</span>
-              {hosting && p.id !== view.host && <button aria-label={`Remove ${p.name}`} className="absolute -top-1 right-0 grid h-7 w-7 place-items-center bg-page p-0 text-sm" onClick={() => room.act({ type: "remove", id: p.id })}>×</button>}
+              {view.boss && p.id !== view.host && p.id !== view.you && <button aria-label={`Remove ${p.name}`} className="absolute -top-1 right-0 grid h-7 w-7 place-items-center bg-page p-0 text-sm" onClick={() => room.act({ type: "remove", id: p.id })}>×</button>}
             </li>
           ))}
         </ul>
       </section>
-      {hosting ? (
-        <>
+      {view.boss ? (
           <section className="imposter-panel !pt-0">
             <Choice name="Game mode" value={s.mode} options={[["classic", "Classic"], ["steal", "Steal the word"]]} onPick={(v) => set({ mode: v })} />
             {s.mode === "steal" && <p className="-mt-1 pb-3.5 text-sm text-mute">If an imposter types the secret word in the chat, they win on the spot. The words are harder to guess.</p>}
@@ -192,9 +191,8 @@ function Lobby({ room, view, code }: { room: Room; view: View; code: string }) {
             <Choice name="Clues are" value={s.aloud} options={[[false, "Typed in"], [true, "Said out loud"]]} onPick={(v) => set({ aloud: v })} />
             <Choice name="Words from" value={s.category} options={[["", "Everything"], ...categories.map((c): [string, string] => [c, c])]} onPick={(v) => set({ category: v })} />
           </section>
-          <button className="go w-full" disabled={here < fewest} onClick={() => room.act({ type: "start" })}>{here < fewest ? `Waiting for ${fewest - here} more` : "Start the game"}</button>
-        </>
-      ) : <p className="imposter-panel serif text-balance text-center text-lg tracking-normal">{s.mode === "steal" && "Steal the word: an imposter who types it in the chat wins on the spot. "}{imposters} {imposters === 1 ? "imposter" : "imposters"}, {s.rounds} {s.rounds === 1 ? "round" : "rounds"} before each vote, words from {s.category || "everything"}. Waiting for the host to start.</p>}
+      ) : <p className="imposter-panel serif text-balance text-center text-lg tracking-normal">{s.mode === "steal" && "Steal the word: an imposter who types it in the chat wins on the spot. "}{imposters} {imposters === 1 ? "imposter" : "imposters"}, {s.rounds} {s.rounds === 1 ? "round" : "rounds"} before each vote, words from {s.category || "everything"}. {view.leader ? `${view.leader} is in charge of the settings and players. You can still start, skip turns and end votes.` : "Waiting for the host to start."}</p>}
+      {view.runs && <button className="go w-full" disabled={here < fewest} onClick={() => room.act({ type: "start" })}>{here < fewest ? `Waiting for ${fewest - here} more` : "Start the game"}</button>}
       {editing && me && <FaceEditor look={me.look} onSave={(look) => { room.act({ type: "look", look }); keepMe({ name: readMe()?.name ?? me.name, look }); }} onClose={() => setEditing(false)} />}
     </div>
   );
@@ -395,9 +393,31 @@ function Over({ view }: { view: View }) {
   );
 }
 
+/** Mid-game controls for whoever is in charge. */
+function Manage({ room, view }: { room: Room; view: View }) {
+  return (
+    <details className="imposter-panel">
+      <summary className="cursor-pointer font-medium">Manage the game</summary>
+      <ul className="mt-2">
+        {view.players.filter((p) => p.id !== view.you).map((p) => {
+          const quiet = view.silenced.includes(p.id);
+          return (
+            <li key={p.id} className="flex items-center gap-2 border-t border-rule py-2 first:border-0">
+              <Face look={p.look} size={32} /><span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.name}</span>
+              <button aria-label={`${quiet ? "Unmute" : "Mute"} ${p.name}`} onClick={() => room.act({ type: quiet ? "unmute" : "mute", id: p.id })}>{quiet ? "Unmute" : "Mute"}</button>
+              {p.id !== view.host && <button aria-label={`Remove ${p.name}`} onClick={() => confirm(`Remove ${p.name} from the game?`) && room.act({ type: "remove", id: p.id })}>Remove</button>}
+            </li>
+          );
+        })}
+      </ul>
+      <button className="mt-2" onClick={() => confirm("End this game and go back to the lobby?") && room.act({ type: "lobby" })}>End this game</button>
+    </details>
+  );
+}
+
 function Play({ room, view, snap }: { room: Room; view: View; snap: Snapshot }) {
   const [seen, setSeen] = useState(false);
-  const hosting = view.you === view.host, me = view.players.find((p) => p.id === view.you) as Someone | undefined;
+  const hosting = view.runs, me = view.players.find((p) => p.id === view.you) as Someone | undefined;
   const watching = !me?.playing || me.out;
   const tell = (action: Action) => () => room.act(action);
 
@@ -440,6 +460,7 @@ function Play({ room, view, snap }: { room: Room; view: View; snap: Snapshot }) 
           </section>
         )}
         {hosting && (view.phase === "clue" ? <button onClick={tell({ type: "skip" })}>Skip this turn</button> : view.phase === "vote" && <button onClick={() => confirm("Close the vote before everyone has voted?") && room.act({ type: "close" })}>Close the vote now</button>)}
+        {view.boss && <Manage room={room} view={view} />}
       </div>
     </div>
   );

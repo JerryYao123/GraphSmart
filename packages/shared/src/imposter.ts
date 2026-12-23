@@ -1,5 +1,5 @@
 import { categories, hardSecrets, secrets, type Secret } from "./imposter-words.ts";
-import { confessions, isRude } from "./manners.ts";
+import { confessions, isNWord, isRude } from "./manners.ts";
 
 /** The rules of Imposter. The host's device keeps the Game; everyone, the host included, is shown only their own View of it. */
 export type Phase = "lobby" | "reveal" | "clue" | "vote" | "result" | "over";
@@ -18,6 +18,8 @@ export interface Game {
   phase: Phase; host: string; players: Player[]; settings: Settings;
   secret: Secret | null; imposters: string[]; order: string[]; queue: string[]; round: number; deadline: number | null;
   clues: Clue[]; ready: string[]; votes: Record<string, string>; verdict: Verdict | null; winner: "group" | "imposters" | null; thief: string | null; used: string[]; chat: Message[];
+  /** How many games have started, and the last of them that each muted player is muted for. */
+  played: number; silenced: Record<string, number>;
 }
 
 export type Action =
@@ -26,7 +28,7 @@ export type Action =
   | { type: "start" } | { type: "ready" } | { type: "clue"; text: string } | { type: "vote"; for: string }
   | { type: "skip" } | { type: "close" } | { type: "next" } | { type: "lobby" }
   | { type: "look"; look: number } | { type: "chat"; text: string }
-  | { type: "remove"; id: string } | { type: "away"; id: string; away: boolean };
+  | { type: "unmute"; id: string } | { type: "remove"; id: string } | { type: "away"; id: string; away: boolean };
 
 /** How many choices there are for each part of a face. A look is one number that packs in a choice for each. */
 export const faceParts = { colour: 12, eyes: 8, mouth: 8, hair: 8, hat: 8, extra: 6 };
@@ -58,13 +60,14 @@ const within = (n: unknown, low: number, high: number, otherwise: number) => (Nu
 
 const cleanName = (name: unknown) => {
   const text = tidy(name, 14);
-  return text && !isRude(text) ? text : "Player";
+  // Ng is a common surname
+  return text && !isRude(text) && (!isNWord(text) || /(^| )ng( |$)/i.test(text)) ? text : "Player";
 };
 
 export function newGame(host: string, name: string, look: number): Game {
   const empty: Game = {
     phase: "lobby", host, players: [], settings: { mode: "classic", rounds: 2, imposters: 1, category: "", seconds: 45, aloud: false, listed: true, chat: true },
-    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, thief: null, used: [], chat: [],
+    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, thief: null, used: [], chat: [], played: 0, silenced: {},
   };
   return act(empty, host, { type: "join", name, look });
 }
@@ -72,6 +75,18 @@ export function newGame(host: string, name: string, look: number): Game {
 const playing = (g: Game) => g.players.filter((p) => p.playing && !p.out);
 const alive = (g: Game, id: string) => playing(g).some((p) => p.id === id);
 const underWay = (g: Game) => g.phase !== "lobby" && g.phase !== "over";
+
+const isSilenced = (g: Game, id: string) => g.silenced[id] > g.played || (g.silenced[id] === g.played && underWay(g));
+
+function post(g: Game, p: Player, text: string, now: number, swapped = false) {
+  g.chat = [...g.chat, { n: (g.chat.at(-1)?.n ?? 0) + 1, by: p.id, name: p.name, look: p.look, text, at: now, out: underWay(g) && !alive(g, p.id), swapped }].slice(-messagesKept);
+}
+
+/** Mutes someone for the rest of this game, or all of the next if none is being played. */
+function silence(g: Game, p: Player, now: number) {
+  g.silenced[p.id] = g.played + (underWay(g) ? 0 : 1);
+  post(g, p, "I am muted for the whole game, and I deserve it.", now, true);
+}
 
 /** No two players look exactly alike. */
 function ownLook(g: Game, by: string, wanted: unknown): number {
@@ -146,7 +161,7 @@ function settle(g: Game, now: number) {
 export function act(old: Game, by: string, action: Action, now = Date.now(), random: () => number = Math.random): Game {
   const g = structuredClone(old), me = g.players.find((p) => p.id === by);
   if (action.type !== "join" && !me) throw new Error("You aren’t in this game.");
-  if (["settings", "start", "skip", "close", "next", "lobby", "remove", "away"].includes(action.type) && by !== g.host) throw new Error("Only the host can do that.");
+  if (["settings", "start", "skip", "close", "next", "lobby", "unmute", "remove", "away"].includes(action.type) && by !== g.host) throw new Error("Only the host can do that.");
 
   switch (action.type) {
     case "join": {
@@ -178,6 +193,7 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
     case "start": {
       if (g.phase !== "lobby" && g.phase !== "over") throw new Error("A game is already going.");
       g.players = g.players.filter((p) => !p.gone).map((p) => ({ ...p, playing: !p.away, out: false }));
+      g.played++;
       for (const m of g.chat) m.out = false;
       const ids = playing(g).map((p) => p.id);
       if (ids.length < fewest) throw new Error(`You need at least ${fewest} players.`);
@@ -198,13 +214,20 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
     case "chat": {
       const text = tidy(action.text, longestMessage), last = g.chat.filter((m) => m.by === by).at(-5);
       if (!g.settings.chat) throw new Error("The host turned chat off.");
+      if (isSilenced(g, by)) throw new Error("You’re muted for this game.");
       if (!text) throw new Error("Type a message first.");
       if (last && now - last.at < 8000) throw new Error("Slow down a little.");
+      // Looks back over single letters too, in case it's being spelled out one message at a time
+      const mine = g.chat.filter((m) => m.by === by), spelled = mine.slice(mine.findLastIndex((m) => m.text.length > 1) + 1).map((m) => m.text);
+      if (isNWord(text) || (text.length === 1 && isNWord([...spelled, text].join(" ")))) {
+        silence(g, me!, now);
+        break;
+      }
       // As with clues, an imposter isn't told that they've typed the word
       const named = underWay(g) && me!.playing && givesAway(text, g.secret!.word), bad = g.imposters.includes(by);
       if (named && !bad) throw new Error("That gives away the secret word, so it wasn’t sent.");
       const swapped = isRude(text), safe = confessions.filter((c) => !underWay(g) || !givesAway(c, g.secret!.word));
-      g.chat = [...g.chat, { n: (g.chat.at(-1)?.n ?? 0) + 1, by, name: me!.name, look: me!.look, text: swapped ? safe[Math.floor(random() * safe.length)] : text, at: now, out: underWay(g) && !alive(g, by), swapped }].slice(-messagesKept);
+      post(g, me!, swapped ? safe[Math.floor(random() * safe.length)] : text, now, swapped);
       // Short messages only, or an imposter could paste in every word they can think of
       if (named && bad && alive(g, by) && g.settings.mode === "steal" && text.split(" ").length <= longestGuess) {
         end(g, true);
@@ -221,6 +244,10 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
       const text = g.settings.aloud ? "" : tidy(action.text, longestClue);
       if (!g.settings.aloud) {
         if (!plain(text)) throw new Error("Type a clue first.");
+        if (isNWord(text)) {
+          if (!isSilenced(g, by)) silence(g, me!, now);
+          break;
+        }
         if (isRude(text)) throw new Error("Keep it clean. Try a different clue.");
         // An imposter who types the word isn't told, because the warning would give it away
         if (!g.imposters.includes(by) && givesAway(text, g.secret!.word)) throw new Error("That gives away the secret word. Be sneakier.");
@@ -253,6 +280,10 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
     case "lobby":
       g.players = g.players.filter((p) => !p.gone).map((p) => ({ ...p, playing: false, out: false }));
       Object.assign(g, { phase: "lobby", secret: null, imposters: [], queue: [], clues: [], votes: {}, verdict: null, winner: null, thief: null, deadline: null });
+      break;
+    case "unmute":
+      if (action.id === g.host) throw new Error("You can’t unmute yourself.");
+      delete g.silenced[action.id];
       break;
     case "away": {
       const p = g.players.find((q) => q.id === action.id);
@@ -301,7 +332,7 @@ export interface View {
   phase: Phase; you: string; host: string; settings: Settings; players: (Omit<Player, "gone"> & { done: boolean })[];
   /** Null for someone watching. */
   role: "group" | "imposter" | null; word: string | null; hint: string | null; imposterCount: number;
-  round: number; turn: string | null; left: number | null; clues: Clue[]; verdict: Verdict | null; winner: Game["winner"]; thief: string | null; imposters: string[] | null; chat: Message[];
+  round: number; turn: string | null; left: number | null; clues: Clue[]; verdict: Verdict | null; winner: Game["winner"]; thief: string | null; imposters: string[] | null; chat: Message[]; silenced: string[];
 }
 
 /** Everything one player may know, and nothing else. This is all that is ever sent to their device. */
@@ -314,6 +345,6 @@ export function view(g: Game, you: string, now = Date.now()): View {
     role, word: over || role === "group" ? g.secret!.word : null, hint: over || role === "imposter" ? g.secret!.hint : null, imposterCount: g.imposters.length,
     round: g.round, turn: g.phase === "clue" ? g.queue[0] ?? null : null, left: g.deadline === null ? null : Math.max(0, g.deadline - now),
     clues: g.clues, verdict: g.phase === "result" ? g.verdict : null, winner: g.winner, thief: g.thief, imposters: over ? g.imposters : null,
-    chat: g.chat.filter((m) => !m.out || !underWay(g) || !alive(g, you)),
+    chat: g.chat.filter((m) => !m.out || !underWay(g) || !alive(g, you)), silenced: g.players.filter((p) => isSilenced(g, p.id)).map((p) => p.id),
   };
 }

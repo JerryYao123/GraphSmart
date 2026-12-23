@@ -36,7 +36,7 @@ const announceEvery = 3000;
 
 /** What it takes to pick a game back up after a reload of the page. */
 type Saved = { kind: "host"; code: string; game: Game; people: [string, string][]; banned: string[] } | { kind: "guest"; code: string; token: string; me: Me };
-const slot = "graphsmart.imposter.room.2";
+const slot = "graphsmart.imposter.room.3";
 export function savedRoom(): Saved | null {
   try {
     return JSON.parse(sessionStorage.getItem(slot) ?? "null");

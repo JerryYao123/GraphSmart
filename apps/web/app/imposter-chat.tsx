@@ -14,7 +14,7 @@ export function Chat({ room, view, messages, muted, onMute, open, onClose, note 
   const [text, setText] = useState("");
   const [about, setAbout] = useState<number | null>(null); // the message whose sender's options are showing
   const list = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null), panel = useRef<HTMLElement>(null), low = useRef(true);
-  const me = view.players.find((p) => p.id === view.you), hosting = view.you === view.host, on = view.settings.chat;
+  const me = view.players.find((p) => p.id === view.you), hosting = view.you === view.host, on = view.settings.chat, silenced = view.silenced?.includes(view.you);
   const apart = view.phase !== "lobby" && view.phase !== "over" && (!me?.playing || me.out), last = messages.at(-1);
 
   useEffect(() => {
@@ -68,8 +68,9 @@ export function Chat({ room, view, messages, muted, onMute, open, onClose, note 
                   </p>
                 )}
                 {about === m.n && (
-                  <p className="mb-1.5 flex gap-1.5">
-                    <button className="px-3 py-1 text-xs" onClick={() => { onMute([...muted, m.by]); setAbout(null); }}>Mute</button>
+                  <p className="mb-1.5 flex flex-wrap gap-1.5">
+                    <button className="px-3 py-1 text-xs" onClick={() => { onMute([...muted, m.by]); setAbout(null); }}>Mute for me</button>
+                    {hosting && view.silenced.includes(m.by) && <button className="px-3 py-1 text-xs" onClick={() => { room.act({ type: "unmute", id: m.by }); setAbout(null); }}>Let them chat again</button>}
                     {hosting && view.players.some((p) => p.id === m.by) && <button className="px-3 py-1 text-xs" onClick={() => { if (confirm(`Remove ${m.name} from the game?`)) room.act({ type: "remove", id: m.by }); setAbout(null); }}>Remove from game</button>}
                   </p>
                 )}
@@ -81,7 +82,7 @@ export function Chat({ room, view, messages, muted, onMute, open, onClose, note 
       </div>
       {muted.length > 0 && <p className="shrink-0 px-4 pb-1 text-xs text-mute">{muted.length} muted. <button className="bare p-0 text-xs text-ink underline" onClick={() => onMute([])}>Unmute</button></p>}
       {note && open && <p role="alert" className="shrink-0 px-4 pb-1 text-sm text-(--alarm) lg:hidden">{note}</p>}
-      {on ? (
+      {on && silenced ? <p role="status" className="shrink-0 border-t border-rule p-4 text-center text-sm text-mute">You’re muted for {view.phase === "lobby" || view.phase === "over" ? "the whole next game" : "the rest of this game"}.</p> : on ? (
         <div className="shrink-0 border-t border-rule p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="mb-2 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">{quick.map((q) => <button key={q} className="shrink-0 border-rule px-2.5 py-1" onClick={() => send(q)}>{q}</button>)}</div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); send(text); }}>

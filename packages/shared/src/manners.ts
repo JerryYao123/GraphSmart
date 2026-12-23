@@ -22,6 +22,24 @@ export function isRude(text: string): boolean {
     || /f+u+c+k|f+a+g{2,}o+t|n+i+g{2,}e+r/.test(letters(plain).replace(/[^a-z]/g, "").replace(/snigger/g, ""));
 }
 
+/**
+ * Spots the n-word and attempts to hint at it: "ngr", "n g r", "n.g", "n*gga", or just two of the letters in order.
+ * Only whole words or loose letters count, since "going" and "green" have the same pairs inside. "rn", "gn", "rng" and "grr" mean other things.
+ */
+export function isNWord(text: string): boolean {
+  const plain = text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().split(/\s+/).map((w) => {
+    // Digits stand in for letters only among other letters, so "n19" is left alone
+    if (w.length > 1 && w.replace(/[^a-z]/g, "").length < 2) return w;
+    const read = w.replace(/[01345@$]|!(?=[a-z])/g, (c) => swaps[c]);
+    return w.length > 2 ? read.replace(/[69]/g, "g") : read;
+  }).join(" ");
+  const words = plain.split(/\s+/).map((w) => w.replace(/[^a-z]/g, "")).filter(Boolean);
+  const loose = words.map((w) => (w.length === 1 ? w : " ")).join("");
+  return words.some((w) => /^(n+g+r*|n+r+|g+r|n+i*g{2,}[aeiou]*[hrsz]*|n+i+g+[sz]?|n+g+(a+h?|e+r+)[sz]?)$/.test(w))
+    || /n+g|g+r|n+r|n+i+g/.test(loose)
+    || /n+i+g{2,}e+r/.test(plain.replace(/[^a-z]/g, "").replace(/snigger/g, "")) || /n+i+g{2,}a/.test(words.join(" "));
+}
+
 /** What someone says instead. */
 export const confessions = [
   "I am very disappointed in my actions.",

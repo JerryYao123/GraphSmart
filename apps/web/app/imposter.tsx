@@ -430,6 +430,7 @@ function Play({ room, view, snap }: { room: Room; view: View; snap: Snapshot }) 
       <div className="space-y-5 xl:pt-6">
         {me?.out && <p className="imposter-panel text-center">You were voted out. Keep a straight face and watch.</p>}
         {!me?.playing && <p className="imposter-panel text-center">You’ll be dealt in when the next game starts.</p>}
+        {view.phase === "clue" && view.turn === view.you && view.silenced?.includes(view.you) && <p role="status" className="text-sm text-(--alarm)">You’re muted in the chat for this game. Keep your clues clean.</p>}
         {view.phase === "clue" && !watching && <ClueForm room={room} view={view} tick={snap.tick} />}
         {view.role && !me?.out && view.phase !== "vote" && <Card view={view} small />}
         {view.phase === "vote" ? <><Voting key={view.round} room={room} view={view} />{view.role && !me?.out && <Card view={view} small />}</> : view.phase === "clue" && view.clues.length > 0 && (

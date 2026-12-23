@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { act, colours, listing, looks, makeFace, mostImposters, newGame, readFace, readListing, view, type Game } from "../packages/shared/src/imposter.ts";
 import { agree, identity, lock, unlock } from "../packages/shared/src/secure.ts";
 import { categories, hardSecrets, secrets } from "../packages/shared/src/imposter-words.ts";
-import { confessions, isRude } from "../packages/shared/src/manners.ts";
+import { confessions, isNWord, isRude } from "../packages/shared/src/manners.ts";
 
 const table = (n: number, settings = {}): Game => {
   let g = newGame("p0", "Host", 0);
@@ -216,4 +216,33 @@ test("in Steal the word, an imposter who types it wins, and only then", () => {
   assert.equal(guess(two).phase, "clue");
   assert.throws(() => act(table(3, { mode: "steal" }), "p0", { type: "settings", settings: { chat: false } }), /needs the chat/);
   assert.equal(act(table(3, { chat: false }), "p0", { type: "settings", settings: { mode: "steal" } }).settings.chat, true);
+});
+
+test("hinting at the n-word mutes someone for the whole game", () => {
+  for (const bad of ["ngr", "n g r", "N.G.R", "n-g", "ng", "gr", "n r", "n*gga", "ngga", "hey ngr lol", "n 1 g", "n9r", "n199a"]) assert.ok(isNWord(bad), bad);
+  for (const ok of ["going great", "morning", "green orange", "rn", "gn everyone", "bad rng", "grrr", "Niger", "Nigeria", "gg", "nothing wrong", "engineering", "gg Toni gg all", "sniggering", "in general", "ring", "a n d", "I'm not wrong", "x = 9", "n9", "n19", "no", "👀"]) assert.ok(!isNWord(ok), ok);
+  for (const s of [...secrets, ...hardSecrets]) assert.ok(!isNWord(s.word) && !isNWord(s.hint), s.word);
+  for (const c of confessions) assert.ok(!isNWord(c), c);
+
+  const say = (g: Game, by: string, text: string) => act(g, by, { type: "chat", text }, 0);
+  let g = say(begin(4), "p1", "n g r");
+  assert.deepEqual([g.chat[0].text, view(g, "p2").silenced], ["I am muted for the whole game, and I deserve it.", ["p1"]]);
+  assert.throws(() => say(g, "p1", "sorry"), /muted/);
+  assert.doesNotThrow(() => say(g, "p2", "wow"));
+  assert.throws(() => act(g, "p1", { type: "unmute", id: "p1" }), /Only the host/);
+  assert.doesNotThrow(() => say(act(g, "p0", { type: "unmute", id: "p1" }), "p1", "sorry"));
+
+  g = say(say(table(4), "p1", "n"), "p1", "g");
+  assert.deepEqual(view(g, "p1").silenced, ["p1"]);
+  g = act(g, "p0", { type: "start" });
+  assert.throws(() => say(g, "p1", "hi"), /muted/);
+  assert.doesNotThrow(() => say(act(g, "p0", { type: "lobby" }), "p1", "hi"));
+
+  g = begin(4);
+  const turn = g.queue[0];
+  g = act(g, turn, { type: "clue", text: "ngr" });
+  assert.deepEqual([g.queue[0], g.clues.length, view(g, turn).silenced], [turn, 0, [turn]]);
+  g = act(table(2), "x", { type: "join", name: "NGR", look: 0 });
+  g = act(g, "y", { type: "join", name: "Ng", look: 0 });
+  assert.deepEqual(g.players.slice(2).map((p) => p.name), ["Player", "Ng"]);
 });

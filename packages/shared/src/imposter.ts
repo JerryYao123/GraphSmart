@@ -2,7 +2,7 @@ import { categories, secrets, type Secret } from "./imposter-words.ts";
 
 /** The rules of Imposter. The host's device keeps the Game; everyone, the host included, is shown only their own View of it. */
 export type Phase = "lobby" | "reveal" | "clue" | "vote" | "result" | "over";
-export interface Settings { rounds: number; imposters: number; category: string; seconds: number; aloud: boolean }
+export interface Settings { rounds: number; imposters: number; category: string; seconds: number; aloud: boolean; listed: boolean }
 export interface Player { id: string; name: string; look: number; points: number; away: boolean; playing: boolean; out: boolean; gone: boolean }
 /** `text` is empty for a clue said out loud, and null for a missed turn. */
 export interface Clue { by: string; round: number; text: string | null }
@@ -32,7 +32,7 @@ const within = (n: unknown, low: number, high: number, otherwise: number) => (Nu
 
 export function newGame(host: string, name: string, look: number): Game {
   const empty: Game = {
-    phase: "lobby", host, players: [], settings: { rounds: 2, imposters: 1, category: "", seconds: 45, aloud: false },
+    phase: "lobby", host, players: [], settings: { rounds: 2, imposters: 1, category: "", seconds: 45, aloud: false, listed: true },
     secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, used: [],
   };
   return act(empty, host, { type: "join", name, look });
@@ -124,6 +124,7 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
         seconds: [0, 30, 45, 60, 90].includes(s.seconds as number) ? s.seconds! : g.settings.seconds,
         category: s.category === "" || categories.includes(s.category as string) ? s.category! : g.settings.category,
         aloud: typeof s.aloud === "boolean" ? s.aloud : g.settings.aloud,
+        listed: typeof s.listed === "boolean" ? s.listed : g.settings.listed,
       };
       break;
     }
@@ -209,6 +210,21 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
     }
   }
   return g;
+}
+
+/** A lobby as strangers see it in the public list. */
+export interface Listing { code: string; name: string; look: number; players: number; playing: boolean }
+
+export function listing(g: Game, code: string): Listing | null {
+  const owner = g.players.find((p) => p.id === g.host)!;
+  return g.settings.listed ? { code, name: owner.name, look: owner.look, players: g.players.filter((p) => !p.gone).length, playing: g.phase !== "lobby" } : null;
+}
+
+/** Anyone can write to the public list, so nothing in it is taken on trust. */
+export function readListing(raw: unknown): Listing | null {
+  const r = raw as Listing | null;
+  if (!r || typeof r !== "object" || !/^[B-DF-HJ-NP-TV-XZ]{4}$/.test(String(r.code)) || !Number.isInteger(r.players) || r.players < 1) return null;
+  return { code: r.code, name: tidy(r.name, 14) || "Player", look: within(r.look, 0, looks - 1, 0), players: Math.min(most, r.players), playing: r.playing === true };
 }
 
 export interface View {

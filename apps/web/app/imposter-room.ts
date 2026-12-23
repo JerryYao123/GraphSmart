@@ -1,6 +1,6 @@
 "use client";
 import mqtt, { type MqttClient } from "mqtt";
-import { act, newGame, view, type Action, type Game, type View } from "@graphsmart/shared/imposter";
+import { act, listing, newGame, readListing, view, type Action, type Game, type Listing, type View } from "@graphsmart/shared/imposter";
 import { agree, identity, lock, unlock, type Identity, type Letter } from "@graphsmart/shared/secure";
 
 /**
@@ -15,7 +15,7 @@ type Update = (change: Partial<Snapshot>) => void;
 type ToHost = { t: "hello"; token: string; me: Me } | { t: "act"; action: Action } | { t: "ping" } | { t: "bye" };
 type ToPlayer = { t: "view"; view: View } | { t: "no"; note: string } | { t: "end"; note: string };
 /** What the relays see: who it's from, and either half of a key or a locked letter. `again` asks a guest to introduce themselves once more. */
-interface Envelope { from?: string; open?: string; letter?: Letter; again?: boolean }
+interface Envelope { from?: string; open?: string; letter?: Letter; again?: boolean; lobby?: Listing; closed?: string }
 
 const relays: [string, { username?: string; password?: string }][] = [
   ["wss://public.cloud.shiftr.io", { username: "public", password: "public" }], // on the ordinary web port, so the least likely to be blocked
@@ -31,6 +31,8 @@ const blocked = "Couldn’t reach the game service. Check your internet. If this
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(codeLength)), (b) => letters[b % letters.length]).join("");
 const room = (code: string) => `graphsmart/imposter/1/${code}`;
+const board = "graphsmart/imposter/1/lobbies"; // where open lobbies are announced, readable by anyone
+const announceEvery = 3000;
 
 /** What it takes to pick a game back up after a reload of the page. */
 type Saved = { kind: "host"; code: string; game: Game; people: [string, string][]; banned: string[] } | { kind: "guest"; code: string; token: string; me: Me };
@@ -79,6 +81,26 @@ function line() {
   return (task: () => Promise<void>) => { last = last.then(task).catch(() => {}); };
 }
 
+/** Watches the public list of lobbies. Each host keeps announcing theirs, so one that goes quiet drops off. */
+export function browse(show: (lobbies: Listing[]) => void): () => void {
+  const found = new Map<string, { lobby: Listing; at: number }>();
+  let shown = "";
+  function refresh() {
+    for (const [code, { at }] of found) if (Date.now() - at > announceEvery * 4) found.delete(code);
+    const list = [...found.values()].map((f) => f.lobby).sort((a, b) => Number(a.playing) - Number(b.playing) || a.code.localeCompare(b.code));
+    if (JSON.stringify(list) !== shown) show(list);
+    shown = JSON.stringify(list);
+  }
+  const net = wire(board, ({ lobby, closed }) => {
+    const read = readListing(lobby);
+    if (read && (found.has(read.code) || found.size < 50)) found.set(read.code, { lobby: read, at: Date.now() });
+    else if (typeof closed === "string") found.delete(closed);
+    refresh();
+  }, () => {});
+  const timer = setInterval(refresh, 1000);
+  return () => { clearInterval(timer); net.close(); };
+}
+
 interface Guest { open: string; key: CryptoKey; relay: number; player: string; queue: ReturnType<typeof line> }
 
 export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "host" }>): Room {
@@ -93,6 +115,13 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
     const guest = from && guests.get(from);
     if (guest) guest.queue(async () => net.send(`${base}/to/${from}`, { letter: await lock(guest.key, message) }, guest.relay));
   }
+  let announced = false;
+  function announce() {
+    const lobby = listing(game, code);
+    if (lobby) net.send(board, { lobby });
+    else if (announced) net.send(board, { closed: code });
+    announced = Boolean(lobby);
+  }
   const show = (player: string) => send(seats.get(player), { t: "view", view: view(game, player) });
 
   function publish() {
@@ -100,6 +129,7 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
     for (const player of seats.keys()) show(player);
     update({ view: own, until: own.left === null ? null : now + own.left, tick: ++ticks });
     save({ kind: "host", code, game, people: [...people], banned: [...banned] });
+    announce();
     clearTimeout(timer);
     if (game.deadline !== null) timer = setTimeout(() => apply(game.host, { type: "skip" }), Math.max(0, game.deadline - now) + 400);
   }
@@ -177,11 +207,13 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
   const watch = setInterval(() => {
     for (const p of game.players) if (p.id !== game.host && !p.away && Date.now() - (heard.get(p.id) ?? 0) > silence) apply(game.host, { type: "away", id: p.id, away: true });
   }, 3000);
+  const herald = setInterval(announce, announceEvery);
   const slow = setTimeout(() => { if (!ready) update({ note: blocked }); }, 13000);
 
   function close() {
     closed = true;
     clearInterval(watch);
+    clearInterval(herald);
     clearTimeout(timer);
     clearTimeout(slow);
     net.close();
@@ -199,6 +231,8 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
     },
     leave() {
       for (const from of seats.values()) send(from, { t: "end", note: "The host ended the game." });
+      net.send(board, { closed: code });
+      clearInterval(herald);
       closed = true;
       save(null);
       setTimeout(close, 800); // leaves time for the goodbye to go out

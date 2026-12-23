@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { act, colours, mostImposters, newGame, view, type Game } from "../packages/shared/src/imposter.ts";
+import { act, colours, listing, mostImposters, newGame, readListing, view, type Game } from "../packages/shared/src/imposter.ts";
 import { agree, identity, lock, unlock } from "../packages/shared/src/secure.ts";
 import { categories, secrets } from "../packages/shared/src/imposter-words.ts";
 
@@ -127,4 +127,14 @@ test("only the two devices in a conversation can read it", async () => {
   assert.ok(!JSON.stringify(letter).includes("Pizza"));
   assert.deepEqual(await unlock(await agree(guest, host.open), letter), { word: "Pizza" });
   await assert.rejects(async () => unlock(await agree(other, host.open), letter));
+});
+
+test("the public list shows a lobby without its secrets, and distrusts what it reads", () => {
+  const g = begin(4), shown = listing(g, "BCDF")!;
+  assert.deepEqual(shown, { code: "BCDF", name: "Host", look: 0, players: 4, playing: true });
+  assert.deepEqual(readListing(shown), shown);
+  assert.equal(listing(table(3, { listed: false }), "BCDF"), null);
+  for (const bad of [null, "x", {}, { ...shown, code: "bcdf" }, { ...shown, code: "BCDFG" }, { ...shown, players: "4" }, { ...shown, players: 0 }]) assert.equal(readListing(bad), null);
+  const rude = readListing({ ...shown, name: "a".repeat(99) + "\n", look: 1e9, players: 999 })!;
+  assert.deepEqual([rude.name.length, rude.look, rude.players], [14, 47, 12]);
 });

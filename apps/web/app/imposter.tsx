@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import qrcode from "qrcode-generator";
-import { colours, fewest, longestClue, looks, most, mostImposters, type Action, type Clue, type View } from "@graphsmart/shared/imposter";
+import { colours, fewest, longestClue, looks, most, mostImposters, type Action, type Clue, type Listing, type View } from "@graphsmart/shared/imposter";
 import { categories } from "@graphsmart/shared/imposter-words";
-import { cleanCode, codeLength, host, join, savedRoom, type Me, type Room, type Snapshot } from "./imposter-room";
+import { browse, cleanCode, codeLength, host, join, savedRoom, type Me, type Room, type Snapshot } from "./imposter-room";
 import "./imposter.css";
 
 type Someone = View["players"][number];
@@ -34,6 +34,35 @@ function Face({ look, size = 56, masked }: { look: number; size?: number; masked
   );
 }
 
+/** Open lobbies anywhere, as they come and go. */
+function Lobbies({ onJoin }: { onJoin: (code: string) => void }) {
+  const [list, setList] = useState<Listing[]>([]);
+  const [looked, setLooked] = useState(false);
+  useEffect(() => {
+    const stop = browse(setList), timer = setTimeout(() => setLooked(true), 5000);
+    return () => { stop(); clearTimeout(timer); };
+  }, []);
+  return (
+    <section className="imposter-panel mt-4 p-5 text-left">
+      <h2 className="flex items-center gap-2.5 font-semibold"><span className={`h-2.5 w-2.5 rounded-full ${list.length ? "live-dot bg-emerald-400" : "bg-white/30"}`} />Open lobbies</h2>
+      {list.length ? (
+        <ul className="mt-3 max-h-80 space-y-2 overflow-y-auto">
+          {list.map((l) => (
+            <li key={l.code} className="imposter-pop flex items-center gap-3 rounded-2xl bg-white/8 p-2.5">
+              <Face look={l.look} size={46} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{l.name}’s lobby</span>
+                <span className="block text-sm text-white/65">{l.players} of {most} players{l.playing && ", game on now"}</span>
+              </span>
+              <button className="shrink-0 px-5 py-2.5 text-base" disabled={l.players >= most} aria-label={`Join ${l.name}’s lobby`} onClick={() => onJoin(l.code)}>{l.players >= most ? "Full" : "Join"}</button>
+            </li>
+          ))}
+        </ul>
+      ) : <p role="status" className="mt-2 text-sm text-white/65">{looked ? "None right now. Host a game and it’ll show up here for everyone." : "Looking for lobbies…"}</p>}
+    </section>
+  );
+}
+
 function Home({ start, code: given, note }: { start: (me: Me, code?: string) => void; code: string; note: string }) {
   const [me, setMe] = useState<Me>(() => {
     try {
@@ -43,6 +72,8 @@ function Home({ start, code: given, note }: { start: (me: Me, code?: string) => 
     return { name: "", look: Math.floor(Math.random() * looks) };
   });
   const [code, setCode] = useState(given);
+  const [nameless, setNameless] = useState(false);
+  const nameBox = useRef<HTMLInputElement>(null);
   const named = me.name.trim().length > 0;
 
   function go(to?: string) {
@@ -53,7 +84,7 @@ function Home({ start, code: given, note }: { start: (me: Me, code?: string) => 
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-md flex-col justify-center pb-10 text-center">
+    <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] max-w-md flex-col justify-center pb-10 pt-2 text-center">
       <h1 className="imposter-title text-6xl font-bold sm:text-7xl" aria-label="Imposter">Imp<i>o</i>ster</h1>
       <p className="mx-auto mt-3 max-w-sm text-balance text-white/75">Everyone gets the secret word, except the imposter, who only gets a hint. Give clues, spot the bluff, vote them out.</p>
       <div className="imposter-panel mt-7 p-5">
@@ -62,8 +93,9 @@ function Home({ start, code: given, note }: { start: (me: Me, code?: string) => 
             <Face look={me.look} size={76} />
             <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-white text-sm text-[#140b2e]" aria-hidden>↻</span>
           </button>
-          <input value={me.name} maxLength={14} placeholder="Your name" aria-label="Your name" autoComplete="off" onChange={(e) => setMe({ ...me, name: e.target.value })} />
+          <input ref={nameBox} value={me.name} maxLength={14} placeholder="Your name" aria-label="Your name" autoComplete="off" onChange={(e) => { setMe({ ...me, name: e.target.value }); setNameless(false); }} />
         </div>
+        {nameless && <p role="alert" className="mt-3 text-sm text-red-300">Type your name first, then join.</p>}
         {!given && <button className="go mt-5 w-full" disabled={!named} onClick={() => go()}>Host a game</button>}
         {!given && <p className="my-4 flex items-center gap-3 text-sm text-white/50 before:h-px before:flex-1 before:bg-white/15 after:h-px after:flex-1 after:bg-white/15">or join a friend’s</p>}
         <form className={`flex gap-2 ${given ? "mt-5" : ""}`} onSubmit={(e) => { e.preventDefault(); if (named && code.length === codeLength) go(code); }}>
@@ -71,8 +103,13 @@ function Home({ start, code: given, note }: { start: (me: Me, code?: string) => 
           <button className={given ? "go shrink-0" : "shrink-0 px-6 text-base"} disabled={!named || code.length < codeLength}>Join</button>
         </form>
       </div>
+      {!given && <Lobbies onJoin={(to) => {
+        if (named) return go(to);
+        setNameless(true);
+        nameBox.current?.focus();
+      }} />}
       {note && <p role="alert" className="imposter-pop mt-4 rounded-xl bg-red-500/20 px-4 py-3 text-sm text-red-100">{note}</p>}
-      <p className="mt-5 text-xs text-white/50">{fewest} to {most} players, one device each. Anyone with your code can join, so only share it with friends.</p>
+      <p className="mt-5 text-xs text-white/50">{fewest} to {most} players, one device each. New lobbies are listed here for anyone using GraphSmart, unless the host switches that off.</p>
     </div>
   );
 }
@@ -145,6 +182,7 @@ function Lobby({ room, view, code }: { room: Room; view: View; code: string }) {
       {hosting ? (
         <>
           <section className="imposter-panel px-5 py-2">
+            <Choice name="Who can join" value={s.listed} options={[[true, "Anyone, from the lobby list"], [false, "Only with the code"]]} onPick={(v) => set({ listed: v })} />
             <Choice name="Imposters" value={imposters} options={Array.from({ length: Math.max(limit, 1) }, (_, i): [number, string] => [i + 1, String(i + 1)])} onPick={(v) => set({ imposters: v })} />
             <Choice name="Rounds of clues before each vote" value={s.rounds} options={[1, 2, 3, 4, 5].map((n) => [n, String(n)])} onPick={(v) => set({ rounds: v })} />
             <Choice name="Time for each clue" value={s.seconds} options={[[30, "30s"], [45, "45s"], [60, "60s"], [90, "90s"], [0, "No limit"]]} onPick={(v) => set({ seconds: v })} />

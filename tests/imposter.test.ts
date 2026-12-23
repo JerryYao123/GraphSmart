@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { act, colours, listing, looks, makeFace, mostImposters, newGame, readFace, readListing, view, type Game } from "../packages/shared/src/imposter.ts";
 import { agree, identity, lock, unlock } from "../packages/shared/src/secure.ts";
 import { categories, hardSecrets, secrets } from "../packages/shared/src/imposter-words.ts";
-import { confessions, isNWord, isRude } from "../packages/shared/src/manners.ts";
+import { confessions, isNWord, isRude, isSpam } from "../packages/shared/src/manners.ts";
 
 const table = (n: number, settings = {}): Game => {
   let g = newGame("p0", "Host", 0);
@@ -219,7 +219,7 @@ test("in Steal the word, an imposter who types it wins, and only then", () => {
 });
 
 test("hinting at the n-word mutes someone for the whole game", () => {
-  for (const bad of ["ngr", "n g r", "N.G.R", "n-g", "ng", "gr", "n r", "n*gga", "ngga", "hey ngr lol", "n 1 g", "n9r", "n199a"]) assert.ok(isNWord(bad), bad);
+  for (const bad of ["ngr", "n g r", "N.G.R", "n-g", "ng", "gr", "n r", "n*gga", "ngga", "hey ngr lol", "n 1 g", "n9r", "n199a", "ñ g r", "ɴɢʀ", "ｎｇｒ", "🅽🅶🆁", "nгr"]) assert.ok(isNWord(bad), bad);
   for (const ok of ["going great", "morning", "green orange", "rn", "gn everyone", "bad rng", "grrr", "Niger", "Nigeria", "gg", "nothing wrong", "engineering", "gg Toni gg all", "sniggering", "in general", "ring", "a n d", "I'm not wrong", "x = 9", "n9", "n19", "no", "👀"]) assert.ok(!isNWord(ok), ok);
   for (const s of [...secrets, ...hardSecrets]) assert.ok(!isNWord(s.word) && !isNWord(s.hint), s.word);
   for (const c of confessions) assert.ok(!isNWord(c), c);
@@ -245,4 +245,18 @@ test("hinting at the n-word mutes someone for the whole game", () => {
   g = act(table(2), "x", { type: "join", name: "NGR", look: 0 });
   g = act(g, "y", { type: "join", name: "Ng", look: 0 });
   assert.deepEqual(g.players.slice(2).map((p) => p.name), ["Player", "Ng"]);
+});
+
+test("repeating a word more than twice is a one minute time-out", () => {
+  for (const bad of [["hi hi hi"], ["hi", "hi", "hi"], ["Hey", "heyyy", "h3y"], ["hey", "yeh", "HEY!!"], ["hi-hi-hi"], ["spamspamspam"], ["what do you all think", "no", "no", "no"], ["😂", "😂", "😂😂"], ["spam spam x spam"]]) assert.ok(isSpam(bad), bad.join("/"));
+  for (const ok of [["hi hi"], ["hi", "hi"], ["the cat and the dog and the bird"], ["is it osmosis", "is it entropy", "is it a quarry"], ["hahahaha"], ["😂😂😂😂"], ["hey leo", "hey sam", "hey maya"], ["1 2 3"], ["banana"], ["mississippi"]]) assert.ok(!isSpam(ok), ok.join("/"));
+
+  const say = (g: Game, text: string, now: number) => act(g, "p1", { type: "chat", text }, now);
+  let g = say(say(say(begin(4), "sus", 0), "SUS", 1000), "suuus", 2000);
+  assert.deepEqual([g.chat.length, g.chat[2].text, view(g, "p1", 2000).timeout, view(g, "p2", 2000).timeout], [3, "I am in time-out for spamming.", 60000, 0]);
+  assert.throws(() => say(g, "sorry", 30000), /32 more seconds/);
+  g = say(g, "sus", 62001);
+  assert.equal(g.chat.at(-1)!.text, "sus");
+  g = say(say(say(begin(4), "yes", 0), "yes", 50000), "yes", 100000);
+  assert.equal(g.chat.at(-1)!.text, "yes");
 });

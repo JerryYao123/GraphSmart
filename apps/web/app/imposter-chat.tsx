@@ -8,8 +8,8 @@ import { Icon } from "./ui";
 const quick = ["👀", "😂", "🤔", "Suspicious", "Not me"];
 
 /** Beside the game on a laptop, and over it on a phone. */
-export function Chat({ room, view, messages, muted, onMute, open, onClose, note }: {
-  room: Room; view: View; messages: Message[]; muted: string[]; onMute: (ids: string[]) => void; open: boolean; onClose: () => void; note: string;
+export function Chat({ room, view, messages, muted, onMute, open, onClose, note, wait }: {
+  room: Room; view: View; messages: Message[]; muted: string[]; onMute: (ids: string[]) => void; open: boolean; onClose: () => void; note: string; wait: number;
 }) {
   const [text, setText] = useState("");
   const [about, setAbout] = useState<number | null>(null); // the message whose sender's options are showing
@@ -82,7 +82,7 @@ export function Chat({ room, view, messages, muted, onMute, open, onClose, note 
       </div>
       {muted.length > 0 && <p className="shrink-0 px-4 pb-1 text-xs text-mute">{muted.length} muted. <button className="bare p-0 text-xs text-ink underline" onClick={() => onMute([])}>Unmute</button></p>}
       {note && open && <p role="alert" className="shrink-0 px-4 pb-1 text-sm text-(--alarm) lg:hidden">{note}</p>}
-      {on && silenced ? <p role="status" className="shrink-0 border-t border-rule p-4 text-center text-sm text-mute">You’re muted for {view.phase === "lobby" || view.phase === "over" ? "the whole next game" : "the rest of this game"}.</p> : on ? (
+      {on && silenced ? <p role="status" className="shrink-0 border-t border-rule p-4 text-center text-sm text-mute">You’re muted for {view.phase === "lobby" || view.phase === "over" ? "the whole next game" : "the rest of this game"}.</p> : on && wait > 0 ? <p role="status" className="shrink-0 border-t border-rule p-4 text-center text-sm tabular-nums text-mute">Timed out for spamming. You can chat again in {Math.ceil(wait)}s.</p> : on ? (
         <div className="shrink-0 border-t border-rule p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="mb-2 flex gap-1.5 overflow-x-auto [scrollbar-width:none]">{quick.map((q) => <button key={q} className="shrink-0 border-rule px-2.5 py-1" onClick={() => send(q)}>{q}</button>)}</div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); send(text); }}>

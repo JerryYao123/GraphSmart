@@ -1,5 +1,5 @@
 import { categories, hardSecrets, secrets, type Secret } from "./imposter-words.ts";
-import { confessions, isNWord, isRude } from "./manners.ts";
+import { confessions, isNWord, isRude, isSpam } from "./manners.ts";
 
 /** The rules of Imposter. The host's device keeps the Game; everyone, the host included, is shown only their own View of it. */
 export type Phase = "lobby" | "reveal" | "clue" | "vote" | "result" | "over";
@@ -20,6 +20,8 @@ export interface Game {
   clues: Clue[]; ready: string[]; votes: Record<string, string>; verdict: Verdict | null; winner: "group" | "imposters" | null; thief: string | null; used: string[]; chat: Message[];
   /** How many games have started, and the last of them that each muted player is muted for. */
   played: number; silenced: Record<string, number>;
+  /** When each player's time-out for spamming ends. */
+  timeouts: Record<string, number>;
 }
 
 export type Action =
@@ -49,6 +51,7 @@ export function readFace(look: number): FaceChoices {
 export const makeFace = (face: FaceChoices) => parts.reduceRight((n, [part, size]) => n * size + face[part], 0);
 
 export const fewest = 3, most = 12, longestClue = 40, longestMessage = 140, longestGuess = 6;
+export const timeout = 60_000;
 const messagesKept = 40;
 export const mostImposters = (players: number) => Math.max(1, Math.floor((players - 1) / 2));
 
@@ -67,7 +70,7 @@ const cleanName = (name: unknown) => {
 export function newGame(host: string, name: string, look: number): Game {
   const empty: Game = {
     phase: "lobby", host, players: [], settings: { mode: "classic", rounds: 2, imposters: 1, category: "", seconds: 45, aloud: false, listed: true, chat: true },
-    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, thief: null, used: [], chat: [], played: 0, silenced: {},
+    secret: null, imposters: [], order: [], queue: [], round: 0, deadline: null, clues: [], ready: [], votes: {}, verdict: null, winner: null, thief: null, used: [], chat: [], played: 0, silenced: {}, timeouts: {},
   };
   return act(empty, host, { type: "join", name, look });
 }
@@ -215,12 +218,19 @@ export function act(old: Game, by: string, action: Action, now = Date.now(), ran
       const text = tidy(action.text, longestMessage), last = g.chat.filter((m) => m.by === by).at(-5);
       if (!g.settings.chat) throw new Error("The host turned chat off.");
       if (isSilenced(g, by)) throw new Error("You’re muted for this game.");
+      if (g.timeouts[by] > now) throw new Error(`You’re timed out for ${Math.ceil((g.timeouts[by] - now) / 1000)} more seconds.`);
       if (!text) throw new Error("Type a message first.");
       if (last && now - last.at < 8000) throw new Error("Slow down a little.");
       // Looks back over single letters too, in case it's being spelled out one message at a time
       const mine = g.chat.filter((m) => m.by === by), spelled = mine.slice(mine.findLastIndex((m) => m.text.length > 1) + 1).map((m) => m.text);
       if (isNWord(text) || (text.length === 1 && isNWord([...spelled, text].join(" ")))) {
         silence(g, me!, now);
+        break;
+      }
+      const recent = mine.slice(mine.findLastIndex((m) => m.swapped || now - m.at > timeout) + 1).map((m) => m.text);
+      if (isSpam([...recent, text])) {
+        g.timeouts[by] = now + timeout;
+        post(g, me!, "I am in time-out for spamming.", now, true);
         break;
       }
       // As with clues, an imposter isn't told that they've typed the word
@@ -333,6 +343,8 @@ export interface View {
   /** Null for someone watching. */
   role: "group" | "imposter" | null; word: string | null; hint: string | null; imposterCount: number;
   round: number; turn: string | null; left: number | null; clues: Clue[]; verdict: Verdict | null; winner: Game["winner"]; thief: string | null; imposters: string[] | null; chat: Message[]; silenced: string[];
+  /** How long you're in time-out for, in milliseconds. */
+  timeout: number;
 }
 
 /** Everything one player may know, and nothing else. This is all that is ever sent to their device. */
@@ -345,6 +357,6 @@ export function view(g: Game, you: string, now = Date.now()): View {
     role, word: over || role === "group" ? g.secret!.word : null, hint: over || role === "imposter" ? g.secret!.hint : null, imposterCount: g.imposters.length,
     round: g.round, turn: g.phase === "clue" ? g.queue[0] ?? null : null, left: g.deadline === null ? null : Math.max(0, g.deadline - now),
     clues: g.clues, verdict: g.phase === "result" ? g.verdict : null, winner: g.winner, thief: g.thief, imposters: over ? g.imposters : null,
-    chat: g.chat.filter((m) => !m.out || !underWay(g) || !alive(g, you)), silenced: g.players.filter((p) => isSilenced(g, p.id)).map((p) => p.id),
+    chat: g.chat.filter((m) => !m.out || !underWay(g) || !alive(g, you)), silenced: g.players.filter((p) => isSilenced(g, p.id)).map((p) => p.id), timeout: Math.max(0, (g.timeouts[you] ?? 0) - now),
   };
 }

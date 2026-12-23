@@ -464,6 +464,7 @@ export default function Imposter({ code = "" }: { code?: string }) {
   const beside = useSyncExternalStore(watchWidth, () => matchMedia(wide).matches, () => false);
   const messages = snap.view?.chat.filter((m) => !muted.includes(m.by)) ?? [], newest = messages.at(-1)?.n ?? 0;
   const unread = messages.filter((m) => m.n > (readTo ?? Infinity) && m.by !== snap.view!.you);
+  const freeAt = useMemo(() => (snap.view?.timeout ? Date.now() + snap.view.timeout : null), [snap.view]), wait = useCountdown(freeAt) ?? 0;
   const hush = useCallback(() => setTalking(false), []);
 
   // What was said before you arrived doesn't count as unread
@@ -554,7 +555,7 @@ export default function Imposter({ code = "" }: { code?: string }) {
               : <Play key={view.phase === "reveal" ? `deal-${view.players.map((p) => p.points)}` : "play"} room={room} view={view} snap={snap} />}
           </div>
         </main>
-        {room && view && <Chat room={room} view={view} messages={messages} muted={muted} onMute={setMuted} open={talking && !beside} onClose={hush} note={snap.note} />}
+        {room && view && <Chat room={room} view={view} messages={messages} muted={muted} onMute={setMuted} open={talking && !beside} onClose={hush} note={snap.note} wait={wait} />}
       </div>
     </div>
   );

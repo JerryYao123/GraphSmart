@@ -30,13 +30,13 @@ const blocked = "Couldn’t reach the game service. Check your internet. If this
 
 const token = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(codeLength)), (b) => letters[b % letters.length]).join("");
-const room = (code: string) => `graphsmart/imposter/1/${code}`;
-const board = "graphsmart/imposter/1/lobbies"; // where open lobbies are announced, readable by anyone
+const room = (code: string) => `graphsmart/imposter/2/${code}`;
+const board = "graphsmart/imposter/2/lobbies"; // where open lobbies are announced, readable by anyone
 const announceEvery = 3000;
 
 /** What it takes to pick a game back up after a reload of the page. */
 type Saved = { kind: "host"; code: string; game: Game; people: [string, string][]; banned: string[] } | { kind: "guest"; code: string; token: string; me: Me };
-const slot = "graphsmart.imposter.room";
+const slot = "graphsmart.imposter.room.2";
 export function savedRoom(): Saved | null {
   try {
     return JSON.parse(sessionStorage.getItem(slot) ?? "null");
@@ -173,7 +173,7 @@ export function host(me: Me, update: Update, saved?: Extract<Saved, { kind: "hos
     else if (message.t === "bye") {
       seats.delete(id);
       apply(game.host, { type: "remove", id });
-    } else if (message.t === "act" && ["ready", "clue", "vote"].includes(message.action?.type)) {
+    } else if (message.t === "act" && ["ready", "clue", "vote", "chat", "look"].includes(message.action?.type)) {
       const problem = apply(id, message.action);
       if (problem) send(from, { t: "no", note: problem });
     }

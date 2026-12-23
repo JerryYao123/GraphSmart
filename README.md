@@ -48,6 +48,8 @@ Typing `imposter` in the search panel opens a hidden party game (`#imposter`). O
 - `packages/shared/src/imposter.ts` holds the rules. The host's device keeps the whole game, and each player is sent only what `view()` allows, so an imposter's device never receives the word. A host who digs into their own browser could still find it.
 - `apps/web/app/imposter-room.ts` passes messages through three free public MQTT relays (shiftr.io, EMQX and HiveMQ) over secure WebSockets, encrypted separately for each player with `packages/shared/src/secure.ts`. The relays promise no uptime, so the game uses whichever answers. The game ends if the host leaves, but survives a reload.
 - Open lobbies are announced every few seconds on a public topic with the owner's name, code and player count, unless the host picks "Only with the code". The start screen lists the ones it has heard from recently. Those announcements aren't encrypted, and anyone could post a fake one.
+- Chat travels inside each player's encrypted view and is never stored beyond the game. The host's device refuses messages that give away the word, limits how fast people can post, and shows messages from people who are out only to others who are out. The host can turn chat off or remove someone, and anyone can mute a player.
+- A player's picture is one number that packs in a choice for each part of the face (`faceParts`), drawn by `apps/web/app/imposter-face.tsx`. No photos are uploaded.
 - Words and hints are in `imposter-words.ts`.
 
 ## Private stocks section

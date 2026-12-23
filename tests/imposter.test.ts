@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { act, colours, listing, mostImposters, newGame, readListing, view, type Game } from "../packages/shared/src/imposter.ts";
+import { act, colours, listing, looks, makeFace, mostImposters, newGame, readFace, readListing, view, type Game } from "../packages/shared/src/imposter.ts";
 import { agree, identity, lock, unlock } from "../packages/shared/src/secure.ts";
 import { categories, secrets } from "../packages/shared/src/imposter-words.ts";
 
@@ -15,8 +15,8 @@ const begin = (n: number, settings = {}) => {
   return g;
 };
 const talk = (g: Game) => { for (let i = 0; g.phase === "clue"; i++) g = act(g, g.queue[0], { type: "clue", text: `qq${g.round}x${i}` }, 0); return g; };
-const good = (g: Game) => g.players.filter((p) => !p.out && !g.imposters.includes(p.id)).map((p) => p.id);
-const voteOut = (g: Game, id: string) => { for (const p of g.players.filter((q) => !q.out)) g = act(g, p.id, { type: "vote", for: p.id === id ? good(g).find((x) => x !== id) ?? g.imposters[0] : id }); return g; };
+const good = (g: Game) => g.players.filter((p) => p.playing && !p.out && !g.imposters.includes(p.id)).map((p) => p.id);
+const voteOut = (g: Game, id: string) => { for (const p of g.players.filter((q) => q.playing && !q.out)) g = act(g, p.id, { type: "vote", for: p.id === id ? good(g).find((x) => x !== id) ?? g.imposters[0] : id }); return g; };
 
 test("the word list is sound", () => {
   assert.equal(new Set(secrets.map((s) => s.word)).size, secrets.length);
@@ -136,5 +136,45 @@ test("the public list shows a lobby without its secrets, and distrusts what it r
   assert.equal(listing(table(3, { listed: false }), "BCDF"), null);
   for (const bad of [null, "x", {}, { ...shown, code: "bcdf" }, { ...shown, code: "BCDFG" }, { ...shown, players: "4" }, { ...shown, players: 0 }]) assert.equal(readListing(bad), null);
   const rude = readListing({ ...shown, name: "a".repeat(99) + "\n", look: 1e9, players: 999 })!;
-  assert.deepEqual([rude.name.length, rude.look, rude.players], [14, 47, 12]);
+  assert.deepEqual([rude.name.length, rude.look, rude.players], [14, looks - 1, 12]);
+});
+
+test("a face survives being packed into a number, and nobody gets a twin", () => {
+  for (const look of [0, 13, 4711, looks - 1]) assert.equal(makeFace(readFace(look)), look);
+  assert.deepEqual(readFace(looks - 1), { colour: 11, eyes: 7, mouth: 7, hair: 7, hat: 7, extra: 5 });
+  let g = act(table(3), "p1", { type: "look", look: 5000 });
+  assert.equal(g.players[1].look, 5000);
+  g = act(g, "p2", { type: "look", look: 5000 });
+  assert.notEqual(g.players[2].look, 5000);
+  assert.deepEqual({ ...readFace(g.players[2].look), colour: 0 }, { ...readFace(5000), colour: 0 });
+  assert.equal(act(g, "p1", { type: "look", look: -4 }).players[1].look, 1);
+  assert.throws(() => act(begin(3), "p1", { type: "look", look: 9 }), /between games/);
+});
+
+test("chat keeps the secret, and keeps people who are out away from those still in", () => {
+  let g = begin(5);
+  const say = (by: string, text: string, now = 0) => { g = act(g, by, { type: "chat", text }, now); };
+  const reads = (id: string) => view(g, id).chat.map((m) => m.text);
+  const honest = good(g), bad = g.imposters[0], word = g.secret!.word;
+  say(honest[0], "  hello\n there ");
+  assert.deepEqual(reads(bad), ["hello there"]);
+  assert.throws(() => say(honest[1], `it is ${word}`), /secret word/);
+  assert.doesNotThrow(() => say(bad, word));
+  assert.throws(() => say(honest[0], " \n "), /Type a message/);
+
+  g = act(voteOut(talk(g), honest[0]), "p0", { type: "next" });
+  g = act(g, "late", { type: "join", name: "Late", look: 0 });
+  say(honest[0], "from beyond");
+  assert.ok(!reads(bad).includes("from beyond") && !reads(honest[1]).includes("from beyond"));
+  assert.ok(reads(honest[0]).includes("from beyond") && reads("late").includes("from beyond"));
+  g = act(voteOut(talk(g), bad), "p0", { type: "next" });
+  assert.ok(g.phase === "over" && reads(bad).includes("from beyond"));
+
+  for (let i = 0; i < 5; i++) say("p1", `m${i}`, 1e6);
+  assert.throws(() => say("p1", "too much", 1e6 + 10), /Slow down/);
+  for (let i = 0; i < 60; i++) say("p1", `n${i}`, 2e6 + i * 9000);
+  assert.equal(g.chat.length, 40);
+  assert.equal(new Set(g.chat.map((m) => m.n)).size, 40);
+  g = act(g, "p0", { type: "settings", settings: { chat: false } });
+  assert.throws(() => say("p1", "hi", 9e9), /turned chat off/);
 });

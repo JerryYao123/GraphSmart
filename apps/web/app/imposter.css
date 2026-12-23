@@ -1,63 +1,74 @@
-/* The Imposter game: a dark room with one light over the table */
-.imposter { background: #07060d; color: #f5f3ff; color-scheme: dark; }
-.imposter-sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.imposter-sky::before, .imposter-sky::after { content: ""; position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; filter: blur(70px); opacity: 0.5; animation: imposter-float 22s ease-in-out infinite alternate; }
-.imposter-sky::before { left: -35vmax; top: -45vmax; background: radial-gradient(circle, #5b2bea, transparent 65%); }
-.imposter-sky::after { right: -40vmax; bottom: -50vmax; background: radial-gradient(circle, #c22f7d, transparent 62%); animation-delay: -11s; }
-.imposter[data-mood="danger"] .imposter-sky::before { background: radial-gradient(circle, #d3203f, transparent 65%); }
-.imposter[data-mood="danger"] .imposter-sky::after { background: radial-gradient(circle, #ff6a2b, transparent 62%); }
-.imposter[data-mood="win"] .imposter-sky::before { background: radial-gradient(circle, #0f9f86, transparent 65%); }
-@keyframes imposter-float { to { transform: translate(14vmax, 10vmax) scale(1.15); } }
+/* The Imposter game: ink on paper like a newspaper's puzzle page, or paper on ink in dark mode */
+.imposter { --alarm: #c5221f; }
+[data-theme="dark"] .imposter { --alarm: #ff8a80; }
+.imposter .serif { font-family: var(--font-news), Georgia, "Times New Roman", serif; letter-spacing: -0.02em; }
 
-.imposter-panel { border: 1px solid #ffffff1c; border-radius: 1.25rem; background: #ffffff0d; backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 #ffffff14, 0 20px 50px -20px #000a; }
-.imposter button { border-color: #ffffff26; background: #ffffff12; color: #fff; }
-.imposter button:hover { background: #ffffff22; }
-.imposter button.go { border: 0; background: linear-gradient(100deg, #7a45ff, #d53f9f 60%, #ff7a3d); box-shadow: 0 10px 34px -10px #b63fd0; font-size: 1.05rem; font-weight: 600; padding: 0.85rem 1.5rem; border-radius: 0.9rem; }
-.imposter button.go:hover { filter: brightness(1.12); }
-.imposter button:disabled { opacity: 0.4; pointer-events: none; }
-.imposter button.bare { border: 0; background: none; box-shadow: none; }
-.imposter input { width: 100%; border: 1px solid #ffffff26; border-radius: 0.9rem; background: #0000004d; color: #fff; padding: 0.8rem 1rem; font-size: 1.05rem; outline: none; }
-.imposter input:focus { border-color: #a78bfa; box-shadow: 0 0 0 3px #a78bfa40; }
-.imposter .pick { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.imposter .pick button { padding: 0.45rem 0.8rem; border-radius: 0.7rem; }
-.imposter .pick button[aria-pressed="true"] { border-color: transparent; background: #fff; color: #140b2e; }
+/* Layered, so that classes on an element win over these */
+@layer components {
+  .imposter button { border-radius: 999px; border-color: var(--ink); background: transparent; color: var(--ink); box-shadow: none; }
+  .imposter button:hover { background: var(--wash); }
+  .imposter button:disabled { opacity: 0.35; pointer-events: none; }
+  .imposter button.go { border-color: var(--ink); background: var(--ink); color: var(--page); padding: 0.8rem 1.6rem; font-size: 1.05rem; font-weight: 600; }
+  .imposter button.go:hover { background: color-mix(in srgb, var(--ink), var(--page) 18%); }
+  .imposter button.bare, .imposter button.bare:hover { border-color: transparent; background: none; }
+  .imposter button.bare { border-width: 0; border-radius: 0; }
+  .imposter input { width: 100%; border: 1px solid var(--ink); border-radius: 0.5rem; background: transparent; color: var(--ink); padding: 0.75rem 1rem; font-size: 1.05rem; outline: none; }
+  .imposter input::placeholder { color: var(--mute); }
+  .imposter input:focus { box-shadow: inset 0 0 0 1px var(--ink); }
+  .imposter .pick { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .imposter .pick button { border-color: var(--rule); padding: 0.4rem 0.9rem; }
+  .imposter .pick button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--page); }
+  .imposter :focus-visible { outline-color: var(--ink); }
+}
+/* A section, set off by a rule across the top */
+.imposter-panel { border-top: 1px solid var(--ink); padding-top: 0.9rem; }
 
-.imposter-title { background: linear-gradient(180deg, #fff 30%, #b9a4ff); background-clip: text; -webkit-background-clip: text; color: transparent; letter-spacing: -0.05em; }
 /* One letter of the title doesn't belong */
-.imposter-title i { font-style: normal; display: inline-block; color: #ff4d67; animation: imposter-odd 6s ease-in-out infinite; }
+.imposter-title i { display: inline-block; animation: imposter-odd 6s ease-in-out infinite; }
 @keyframes imposter-odd { 0%, 82%, 100% { transform: none; } 86% { transform: rotate(-14deg) translateY(-4%); } 90% { transform: rotate(9deg); } 94% { transform: rotate(-4deg); } }
 
-/* The table */
-.imposter-table { position: relative; width: 100%; max-width: 34rem; aspect-ratio: 1 / 0.98; margin: 0 auto; }
-.imposter-felt { position: absolute; left: 17%; top: 50%; width: 66%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle at 50% 30%, #2c1c5e, #120b28 70%); box-shadow: inset 0 0 0 1px #ffffff1f, inset 0 0 50px #7a45ff40, 0 0 90px -10px #7a45ff73; }
-.imposter-beam { position: absolute; left: 50%; top: 50%; width: 46%; height: 34%; margin-top: -17%; transform-origin: 0 50%; background: linear-gradient(90deg, #fff0 18%, #cdbdff52 75%, #fff0); clip-path: polygon(0 47%, 100% 8%, 100% 92%, 0 53%); transition: rotate 0.8s cubic-bezier(0.3, 1.3, 0.5, 1); }
-.imposter-seat { position: absolute; display: flex; width: 6rem; flex-direction: column; align-items: center; transform: translate(-50%, -50%); transition: left 0.6s, top 0.6s, opacity 0.6s; text-align: center; }
-.imposter-face { position: relative; border-radius: 50%; transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1), filter 0.5s; }
-.imposter-seat[data-speaking="true"] .imposter-face { transform: scale(1.18); }
-.imposter-seat[data-speaking="true"] .imposter-face::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid #fff; animation: imposter-ping 1.5s ease-out infinite; }
+/* The game code, turned over one tile at a time */
+.imposter-tile { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; background: var(--ink); color: var(--page); font-size: 2rem; font-weight: 700; line-height: 1; animation: imposter-tile 0.6s ease-out both; }
+@keyframes imposter-tile { from { transform: rotateX(-90deg); } }
+
+/* The table is a clock: its marks fade as time runs out, and a beam points at whoever is speaking */
+.imposter-table { position: relative; width: 100%; max-width: 34rem; aspect-ratio: 1 / 0.98; margin: 0.5rem auto 2.75rem; }
+.imposter-dial { position: absolute; left: 15%; top: 50%; width: 70%; transform: translateY(-50%) rotate(-90deg); color: var(--ink); }
+.imposter-dial line { transition: opacity 0.4s; }
+.imposter-beam { position: absolute; left: 50%; top: 50%; width: 42%; height: 26%; margin-top: -13%; transform-origin: 0 50%; background: linear-gradient(90deg, transparent 38%, color-mix(in srgb, var(--ink) 20%, transparent) 95%); clip-path: polygon(0 50%, 100% 0, 100% 100%); transition: rotate 0.8s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.imposter-seat { position: absolute; display: flex; width: 6rem; flex-direction: column; align-items: center; transform: translate(-50%, calc(var(--face) / -2)); transition: left 0.6s, top 0.6s, opacity 0.6s; text-align: center; }
+.imposter-face { position: relative; border-radius: 50%; box-shadow: 0 0 0 5px var(--page); transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1), filter 0.5s, box-shadow 0.35s; }
+.imposter-seat[data-speaking="true"] .imposter-face { transform: scale(1.18); box-shadow: 0 0 0 3px var(--page), 0 0 0 5px var(--ink); }
 .imposter-seat[data-out="true"] { opacity: 0.4; }
 .imposter-seat[data-out="true"] .imposter-face { filter: grayscale(1); transform: rotate(-16deg) scale(0.86); }
-@keyframes imposter-ping { from { transform: scale(0.94); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
-.imposter-say { max-width: 6rem; margin-top: 0.25rem; padding: 0.15rem 0.55rem; border-radius: 0.65rem; background: #fff; color: #140b2e; font-size: 0.75rem; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: imposter-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
-@keyframes imposter-pop { from { transform: scale(0.3); opacity: 0; } }
-.imposter-pop { animation: imposter-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.imposter-say { max-width: 6.5rem; margin-top: 0.25rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--ink); color: var(--page); font-size: 0.75rem; font-weight: 500; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: imposter-pop 0.35s ease-out both; }
+@keyframes imposter-pop { from { transform: scale(0.85); opacity: 0; } }
+.imposter-pop { animation: imposter-pop 0.35s ease-out both; }
 
-/* The secret card. Both sides of the story use the same colours, so nobody across the room can tell which one you got. */
+.imposter-seat[data-speaking="true"] .imposter-face + span { margin-top: 0.75rem; }
+
+/* The secret card. Both sides of the story look the same, so nobody across the room can tell which one you got. */
 .imposter-card { perspective: 1100px; }
-.imposter .imposter-card > button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; box-shadow: none; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.3, 1.25, 0.45, 1); }
+.imposter .imposter-card > button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.45, 1); }
 .imposter .imposter-card > button[aria-pressed="true"] { transform: rotateY(180deg); }
-.imposter-side { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; padding: 1.25rem; border-radius: 1.5rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; text-align: center; box-shadow: 0 30px 60px -20px #000c, inset 0 0 0 1px #ffffff30; }
-.imposter-back { background: repeating-linear-gradient(45deg, #ffffff0d 0 10px, #fff0 10px 20px), linear-gradient(140deg, #5a2be6, #b4359a 65%, #ff7a3d); }
-.imposter-front { transform: rotateY(180deg); background: radial-gradient(120% 90% at 50% 0, #34236b, #120b28 75%); }
+.imposter-side { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; padding: 1.25rem; border: 1px solid var(--ink); border-radius: 0.9rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; text-align: center; }
+.imposter-back { background: var(--ink); color: var(--page); }
+.imposter-front { transform: rotateY(180deg); background: var(--page); }
 
-.imposter-late { animation: imposter-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) var(--after, 1.6s) both; }
-.imposter-stamp { animation: imposter-stamp 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) var(--after, 2.6s) both; }
-@keyframes imposter-stamp { from { transform: scale(3.2) rotate(-9deg); opacity: 0; filter: blur(8px); } }
+.imposter-late { animation: imposter-pop 0.5s ease-out var(--after, 1.6s) both; }
+.imposter-stamp { animation: imposter-stamp 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) var(--after, 2.6s) both; }
+@keyframes imposter-stamp { from { transform: scale(2.4) rotate(-6deg); opacity: 0; } }
 .imposter-confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
-.imposter-confetti span { position: absolute; top: -5%; width: 9px; height: 15px; border-radius: 2px; animation: imposter-fall linear infinite; }
+.imposter-confetti span { position: absolute; top: -5%; width: 9px; height: 15px; animation: imposter-fall linear infinite; }
 @keyframes imposter-fall { to { transform: translateY(115vh) rotate(900deg); } }
 
+.imposter-message { animation: rise 0.25s ease-out both; }
+@media (max-width: 1023.98px) { .imposter-chat { top: var(--down, 0px); height: var(--tall, 100dvh); padding-top: env(safe-area-inset-top); } }
+/* A new message, glimpsed while the chat is closed on a phone */
+.imposter-peek { animation: imposter-peek 5s ease both; }
+@keyframes imposter-peek { 0% { opacity: 0; translate: 0 -10px; } 6%, 90% { opacity: 1; translate: 0; } 100% { opacity: 0; visibility: hidden; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .imposter *, .imposter *::before, .imposter *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01s !important; }
+  .imposter *:not(.imposter-peek), .imposter *::before, .imposter *::after { animation-duration: 0.01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01s !important; }
   .imposter-confetti { display: none; }
 }

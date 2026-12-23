@@ -217,9 +217,9 @@ function Card({ view, small, onSeen }: { view: View; small?: boolean; onSeen?: (
         </span>
         <span className="imposter-side imposter-front" aria-hidden={!up}>
           {up && <>
-            <span className="text-sm font-normal text-mute">{bad ? "You’re the imposter. Your hint is" : "The secret word is"}</span>
-            <span className={`serif text-balance font-bold leading-tight ${small ? "text-2xl" : "text-4xl"}`}>{bad ? view.hint : view.word}</span>
-            {!small && <span className="mt-2 text-sm font-normal text-mute">{view.settings.mode === "steal" ? (bad ? `Work out the word and type it in the chat to win. Use ${longestGuess} words or fewer.` : "Give careful clues. If an imposter types it in the chat, they win.") : bad ? "Blend in. Work out the word from everyone’s clues." : "Give clues that prove you know it, without giving it away."}</span>}
+            <span className="text-sm font-normal text-mute">{bad ? `You’re the imposter. ${view.word ? "The word" : "Your hint"} is` : "The secret word is"}</span>
+            <span className={`serif text-balance font-bold leading-tight ${small ? "text-2xl" : "text-4xl"}`}>{view.word ?? view.hint}</span>
+            {!small && <span className="mt-2 text-sm font-normal text-mute">{view.settings.mode === "steal" ? (bad ? view.word ? "Type it in the chat whenever you like to win." : `Work out the word and type it in the chat to win. Use ${longestGuess} words or fewer.` : "Give careful clues. If an imposter types it in the chat, they win.") : bad ? view.word ? `Blend in. Other imposters only get the hint “${view.hint}”.` : "Blend in. Work out the word from everyone’s clues." : "Give clues that prove you know it, without giving it away."}</span>}
           </>}
         </span>
       </button>

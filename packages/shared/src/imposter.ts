@@ -135,11 +135,33 @@ function endTurn(g: Game, now: number) {
   g.deadline = null;
 }
 
-function count(g: Game) {
+function leaders(g: Game): [string, number][] {
   const tally = new Map<string, number>();
   for (const id of Object.values(g.votes)) tally.set(id, (tally.get(id) ?? 0) + 1);
-  const top = Math.max(0, ...tally.values()), leaders = [...tally].filter(([, n]) => n === top);
-  const out = leaders.length === 1 ? leaders[0][0] : null;
+  const top = Math.max(0, ...tally.values());
+  return [...tally].filter(([, n]) => n === top);
+}
+
+/** An admin is never voted out. As few votes as possible move to whoever is next, starting with the admin's own. */
+function spare(g: Game) {
+  const safe = leaders(g).length === 1 && g.admins.includes(leaders(g)[0][0]) ? leaders(g)[0][0] : null;
+  if (!safe) return;
+  const votesFor = (id: string) => Object.values(g.votes).filter((v) => v === id).length;
+  const others = playing(g).map((p) => p.id).filter((id) => !g.admins.includes(id)).sort((a, b) => votesFor(b) - votesFor(a));
+  const next = others[0];
+  if (!next) return void (g.votes = {});
+  if (g.votes[safe]) g.votes[safe] = next;
+  while (votesFor(safe) > votesFor(next)) {
+    const voter = Object.keys(g.votes).find((id) => g.votes[id] === safe && id !== next);
+    if (!voter) return void delete g.votes[next];
+    g.votes[voter] = next;
+  }
+}
+
+function count(g: Game) {
+  spare(g);
+  const top = leaders(g);
+  const out = top.length === 1 ? top[0][0] : null;
   g.verdict = { votes: g.votes, out, caught: out !== null && g.imposters.includes(out) };
   if (out) g.players.find((p) => p.id === out)!.out = true;
   g.phase = "result";
@@ -367,14 +389,14 @@ export interface View {
   leader: string | null;
 }
 
-/** Everything one player may know, and nothing else. This is all that is ever sent to their device. */
+/** Everything one player may know, and nothing else. This is all that is ever sent to their device. An admin who is the imposter is told the word too. */
 export function view(g: Game, you: string, now = Date.now()): View {
   const over = g.phase === "over", me = g.players.find((p) => p.id === you);
   const role = g.secret && me?.playing ? (g.imposters.includes(you) ? "imposter" : "group") : null;
   return {
     phase: g.phase, you, host: g.host, settings: g.settings,
     players: g.players.filter((p) => !p.gone || p.playing).map(({ gone: _, ...p }) => ({ ...p, done: g.phase === "reveal" ? g.ready.includes(p.id) : g.phase === "vote" && p.id in g.votes })),
-    role, word: over || role === "group" ? g.secret!.word : null, hint: over || role === "imposter" ? g.secret!.hint : null, imposterCount: g.imposters.length,
+    role, word: over || role === "group" || (role && g.admins.includes(you)) ? g.secret!.word : null, hint: over || role === "imposter" ? g.secret!.hint : null, imposterCount: g.imposters.length,
     round: g.round, turn: g.phase === "clue" ? g.queue[0] ?? null : null, left: g.deadline === null ? null : Math.max(0, g.deadline - now),
     clues: g.clues, verdict: g.phase === "result" ? g.verdict : null, winner: g.winner, thief: g.thief, imposters: over ? g.imposters : null,
     chat: g.chat.filter((m) => !m.out || !underWay(g) || !alive(g, you)), silenced: g.players.filter((p) => isSilenced(g, p.id)).map((p) => p.id), timeout: Math.max(0, (g.timeouts[you] ?? 0) - now),

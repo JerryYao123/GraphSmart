@@ -290,3 +290,23 @@ test("ordinary names and made-up proofs don't unlock anything", async () => {
   assert.equal(await signedByOwner("x", "bm9wZQ=="), false);
   assert.equal(await signedByOwner("x", "%"), false);
 });
+
+test("an admin knows the word as the imposter, and is never voted out", () => {
+  for (let i = 0; i < 300; i++) {
+    let g = talk(act(begin(3 + (i % 6), { imposters: 1 + (i % 2) }), "p0", { type: "crown", id: "p1" }));
+    assert.equal(view(g, "p1").word, g.secret!.word);
+    for (const id of g.imposters) if (id !== "p1") assert.equal(view(g, id).word, null);
+    const ids = g.players.map((p) => p.id), before: Record<string, string> = {};
+    for (const id of ids) {
+      const picks = ids.filter((x) => x !== id);
+      before[id] = id !== "p1" && Math.random() < 0.8 ? "p1" : picks[Math.floor(Math.random() * picks.length)];
+      g = act(g, id, { type: "vote", for: before[id] });
+    }
+    const { votes, out } = g.verdict!, total = (v: Record<string, string>, id: string) => Object.values(v).filter((x) => x === id).length;
+    assert.ok(g.phase === "result" && out !== "p1" && !g.players.find((p) => p.id === "p1")!.out);
+    for (const [by, id] of Object.entries(votes)) assert.notEqual(by, id);
+    const threatened = ids.every((id) => id === "p1" || total(before, id) < total(before, "p1"));
+    if (threatened) assert.ok(ids.some((id) => id !== "p1" && total(votes, id) >= total(votes, "p1") && total(votes, id) - total(votes, "p1") <= 2));
+    else assert.deepEqual(votes, before);
+  }
+});
